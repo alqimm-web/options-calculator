@@ -1,0 +1,2488 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#143554" />
+  <title>حاسبة متعددة صفقات خيارات سهم | Sahm Options Calculator</title>
+  <!-- خطوط عربية عصرية واضحة -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet" />
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <!-- Chart.js للرسوم البيانية التفاعلية -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <!-- SheetJS لتصدير واستيراد ملفات Excel الحقيقية -->
+  <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Cairo', 'Tajawal', 'sans-serif'],
+          },
+          colors: {
+            navy: {
+              800: '#1F4E78',
+              900: '#143554',
+            },
+            emeraldSahm: {
+              600: '#0D9488',
+              700: '#0F766E',
+            }
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    body {
+      font-family: 'Cairo', 'Tajawal', sans-serif;
+      background-color: #f1f5f9;
+      color: #0f172a;
+    }
+    .tab-btn.active {
+      background-color: #1F4E78;
+      color: #ffffff;
+      box-shadow: 0 4px 12px rgba(31, 78, 120, 0.25);
+    }
+    .num-ltr {
+      direction: ltr;
+      display: inline-block;
+      font-variant-numeric: tabular-nums;
+    }
+    /* تخصيص شريط التمرير للجداول */
+    ::-webkit-scrollbar {
+      width: 7px;
+      height: 7px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #e2e8f0;
+      border-radius: 8px;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #94a3b8;
+      border-radius: 8px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #64748b;
+    }
+
+    /* ===== طبقة التجاوب: جوال / آيباد / كمبيوتر ===== */
+    html { -webkit-text-size-adjust: 100%; }
+    body { min-height: 100dvh; padding-inline: env(safe-area-inset-left) env(safe-area-inset-right); }
+    .lbl-short { display: none; }
+    :focus-visible { outline: 3px solid #0D9488; outline-offset: 2px; }
+    button, label, select, input { touch-action: manipulation; }
+    .overflow-x-auto { -webkit-overflow-scrolling: touch; overscroll-behavior-x: contain; }
+    .overflow-x-auto th:first-child, .overflow-x-auto td:first-child { position: sticky; right: 0; z-index: 1; background: #fff; box-shadow: -6px 0 8px -6px rgba(15,23,42,.2); }
+    .overflow-x-auto th:first-child { background: #f1f5f9; z-index: 2; }
+    #confirmModal > div { max-height: 90dvh; overflow: auto; }
+    @media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
+    @media (min-width: 1536px) { .max-w-7xl { max-width: 1600px !important; } }
+    @media (min-width: 768px) and (max-width: 1023px) {
+      main { padding-inline: 1.5rem !important; }
+      main .h-64 { height: 18rem !important; }
+    }
+    @media (pointer: coarse) {
+      input:not([type=checkbox]):not([type=radio]):not([type=file]), select, textarea { font-size: 16px !important; min-height: 44px; }
+      td button { min-height: 36px; min-width: 36px; }
+    }
+    @media (max-width: 767px) {
+      header .hdr-sub, header .hdr-lbl { display: none !important; }
+      header h1 { font-size: 1rem !important; }
+      header button, header label { padding: .55rem .7rem !important; }
+      nav { position: fixed !important; inset: auto 0 0 0; z-index: 45; background: #fff !important; border-top: 1px solid #e2e8f0; border-bottom: 0 !important; padding-bottom: env(safe-area-inset-bottom); box-shadow: 0 -6px 20px rgba(15,23,42,.1); }
+      nav > div { display: grid !important; grid-template-columns: repeat(5, 1fr); gap: 2px !important; padding: 6px !important; overflow: visible !important; }
+      nav .tab-btn { flex-direction: column !important; justify-content: center; gap: 2px !important; min-height: 54px; padding: 6px 2px !important; font-size: 11px !important; position: relative; }
+      nav .tab-btn > span:first-child { font-size: 1.25rem; line-height: 1; }
+      nav .lbl-full { display: none !important; }
+      nav .lbl-short { display: inline !important; }
+      nav .tab-btn [id^=badge-] { position: absolute; top: 2px; left: 50%; transform: translateX(8px); font-size: 10px !important; padding: 0 6px !important; }
+      main { padding: 12px 12px calc(92px + env(safe-area-inset-bottom)) !important; }
+      footer { padding-bottom: calc(92px + env(safe-area-inset-bottom)) !important; }
+      #toastContainer { left: 12px !important; right: 12px; bottom: calc(84px + env(safe-area-inset-bottom)) !important; max-width: none !important; }
+      main .h-64 { height: 14rem !important; }
+      table { font-size: 12px !important; }
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- الشريط العلوي الرئيسي -->
+  <header class="bg-gradient-to-l from-[#143554] via-[#1F4E78] to-[#0F766E] text-white shadow-lg sticky top-0 z-40">
+    <div class="max-w-7xl mx-auto px-4 py-3.5 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <div class="w-11 h-11 rounded-2xl bg-white/15 backdrop-blur flex items-center justify-center text-2xl shadow-inner border border-white/20">
+          📊
+        </div>
+        <div>
+          <h1 class="text-lg sm:text-xl font-extrabold tracking-tight">حاسبة متعددة صفقات خيارات سهم</h1>
+          <p class="hdr-sub text-xs text-teal-100/90">حساب دقيق للعمولات والرسوم التنظيمية وضريبة القيمة المضافة + لوحة مؤشرات تفاعلية</p>
+        </div>
+      </div>
+
+      <!-- أزرار التصدير والاستيراد وإدارة البيانات -->
+      <div class="flex flex-wrap items-center gap-2">
+        <!-- شارة سريعة في الهيدر للسيولة المتاحة وقيمة المحفظة -->
+        <div class="hidden xl:flex items-center gap-3 bg-white/10 border border-white/20 px-3.5 py-1.5 rounded-xl ml-1">
+          <div class="text-right">
+            <span class="block text-[10px] text-teal-100">السيولة المتاحة للشراء</span>
+            <span id="header-available-cash" class="text-sm font-extrabold text-emerald-300 num-ltr">$0.00</span>
+          </div>
+          <div class="h-6 w-px bg-white/20"></div>
+          <div class="text-right">
+            <span class="block text-[10px] text-teal-100">إجمالي المحفظة</span>
+            <span id="header-net-liq" class="text-sm font-extrabold text-white num-ltr">$0.00</span>
+          </div>
+        </div>
+
+        <button onclick="exportToExcel()" class="px-3.5 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-600 text-white text-xs sm:text-sm font-bold shadow transition flex items-center gap-1.5 cursor-pointer">
+          <span>📥</span>
+          <span class="hdr-lbl">تصدير Excel (.xlsx)</span>
+        </button>
+
+        <label class="px-3.5 py-2 rounded-xl bg-white/15 hover:bg-white/25 text-white text-xs sm:text-sm font-semibold border border-white/20 transition flex items-center gap-1.5 cursor-pointer">
+          <span>📤</span>
+          <span class="hdr-lbl">استيراد Excel</span>
+          <input type="file" id="importExcelInput" accept=".xlsx,.xls" class="hidden" onchange="importFromExcel(event)" />
+        </label>
+
+        <button onclick="loadSampleData()" class="px-3 py-2 rounded-xl bg-amber-500/90 hover:bg-amber-500 text-slate-950 text-xs sm:text-sm font-bold shadow transition flex items-center gap-1 cursor-pointer" title="تحميل صفقات تجريبية لاختبار الحاسبة والرسوم البيانية">
+          <span>🧪</span>
+          <span class="hidden sm:inline">بيانات تجريبية</span>
+        </button>
+
+        <button onclick="requestClearAll()" class="px-3 py-2 rounded-xl bg-rose-600/90 hover:bg-rose-600 text-white text-xs sm:text-sm font-bold shadow transition flex items-center gap-1 cursor-pointer" title="مسح جميع الصفقات وعمليات البيع">
+          <span>🗑️</span>
+          <span class="hidden sm:inline">تصفير السجل</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- شريط التبويبات -->
+    <nav class="bg-white/95 backdrop-blur border-b border-slate-200 text-slate-700">
+      <div class="max-w-7xl mx-auto px-4 py-2 flex items-center gap-2 overflow-x-auto">
+        <button id="tab-btn-entry" onclick="switchTab('entry')" class="tab-btn active px-4 py-2.5 rounded-xl text-sm font-bold whitespace-nowrap transition flex items-center gap-2 cursor-pointer">
+          <span>📝</span>
+          <span class="lbl-full">الإدخال السريع</span><span class="lbl-short">إدخال</span>
+        </button>
+        <button id="tab-btn-dashboard" onclick="switchTab('dashboard')" class="tab-btn px-4 py-2.5 rounded-xl text-sm font-bold whitespace-nowrap hover:bg-slate-100 transition flex items-center gap-2 cursor-pointer">
+          <span>📈</span>
+          <span class="lbl-full">لوحة المؤشرات (Dashboard)</span><span class="lbl-short">المؤشرات</span>
+        </button>
+        <button id="tab-btn-trades" onclick="switchTab('trades')" class="tab-btn px-4 py-2.5 rounded-xl text-sm font-bold whitespace-nowrap hover:bg-slate-100 transition flex items-center gap-2 cursor-pointer">
+          <span>💼</span>
+          <span class="lbl-full">سجل الصفقات (الشراء)</span><span class="lbl-short">الشراء</span>
+          <span id="badge-trades-count" class="px-2 py-0.5 text-xs rounded-full bg-slate-200 text-slate-800">0</span>
+        </button>
+        <button id="tab-btn-sales" onclick="switchTab('sales')" class="tab-btn px-4 py-2.5 rounded-xl text-sm font-bold whitespace-nowrap hover:bg-slate-100 transition flex items-center gap-2 cursor-pointer">
+          <span>💰</span>
+          <span class="lbl-full">سجل عمليات البيع</span><span class="lbl-short">البيع</span>
+          <span id="badge-sales-count" class="px-2 py-0.5 text-xs rounded-full bg-slate-200 text-slate-800">0</span>
+        </button>
+        <button id="tab-btn-fees" onclick="switchTab('fees')" class="tab-btn px-4 py-2.5 rounded-xl text-sm font-bold whitespace-nowrap hover:bg-slate-100 transition flex items-center gap-2 cursor-pointer">
+          <span>⚙️</span>
+          <span class="lbl-full">إعدادات الرسوم</span><span class="lbl-short">الرسوم</span>
+        </button>
+      </div>
+    </nav>
+  </header>
+
+  <!-- منطقة التنبيهات المنبثقة (Toast) -->
+  <div id="toastContainer" class="fixed bottom-5 left-5 z-50 flex flex-col gap-2 max-w-sm"></div>
+
+  <!-- مربع حوار تأكيد مخصص (بديل نظيف لـ confirm) -->
+  <div id="confirmModal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-50 hidden items-center justify-center p-4">
+    <div class="bg-white rounded-2xl shadow-2xl max-w-md w-full p-6 border border-slate-200">
+      <div class="flex items-center gap-3 mb-3">
+        <div class="w-10 h-10 rounded-full bg-rose-100 text-rose-600 flex items-center justify-center text-xl">⚠️</div>
+        <h3 id="confirmTitle" class="text-lg font-extrabold text-slate-800">تأكيد الإجراء</h3>
+      </div>
+      <p id="confirmMessage" class="text-sm text-slate-600 mb-6 leading-relaxed">هل أنت متأكد؟</p>
+      <div class="flex justify-end gap-3">
+        <button onclick="closeConfirmModal()" class="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-sm cursor-pointer">إلغاء</button>
+        <button id="confirmActionBtn" class="px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white font-bold text-sm shadow cursor-pointer">نعم، متابعة</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- المحتوى الرئيسي -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 py-6">
+
+    <!-- ========================================================= -->
+    <!-- شريط المحفظة والسيولة الموحد (يظهر دائماً في الأعلى)       -->
+    <!-- ========================================================= -->
+    <div class="mb-6 bg-white rounded-2xl p-4 shadow-xs border border-slate-200/90">
+      <div class="flex flex-wrap items-center justify-between gap-2 pb-3 mb-3 border-b border-slate-100">
+        <div class="flex items-center gap-2">
+          <span class="text-lg">💳</span>
+          <h2 class="text-sm font-extrabold text-slate-800">ملخص المحفظة وصافي السيولة النقدية (سهم)</h2>
+        </div>
+        <div class="flex items-center gap-2">
+          <button type="button" onclick="setOperationType('cash'); switchTab('entry');" class="px-3 py-1.5 rounded-xl bg-teal-50 hover:bg-teal-100 text-[#0F766E] border border-teal-200 text-xs font-extrabold transition flex items-center gap-1.5 cursor-pointer">
+            <span>➕</span>
+            <span>إيداع / سحب نقدي</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-2 lg:grid-cols-4 gap-3">
+        <!-- 1. صافي رأس المال المودع -->
+        <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200/80 flex items-center justify-between">
+          <div>
+            <p class="text-xs text-slate-500 font-bold">صافي الإيداعات (رأس المال)</p>
+            <p id="bar-net-deposits" class="text-lg sm:text-xl font-extrabold text-slate-800 mt-0.5 num-ltr">$0.00</p>
+            <p id="bar-deposits-sub" class="text-[11px] text-slate-400 mt-0.5">إيداع: $0.00 | سحب: $0.00</p>
+          </div>
+          <span class="text-2xl bg-white p-2.5 rounded-xl shadow-2xs">🏦</span>
+        </div>
+
+        <!-- 2. السيولة النقدية المتاحة للشراء الآن -->
+        <div class="p-3.5 rounded-xl bg-emerald-50/70 border border-emerald-200 flex items-center justify-between">
+          <div>
+            <p class="text-xs text-emerald-800 font-extrabold">السيولة المتاحة للشراء الآن</p>
+            <p id="bar-available-cash" class="text-lg sm:text-xl font-extrabold text-emerald-700 mt-0.5 num-ltr">$0.00</p>
+            <p class="text-[11px] text-emerald-700/80 mt-0.5">كاش حر قابل للاستخدام</p>
+          </div>
+          <span class="text-2xl bg-white p-2.5 rounded-xl shadow-2xs">💵</span>
+        </div>
+
+        <!-- 3. القيمة السوقية للمراكز المفتوحة -->
+        <div class="p-3.5 rounded-xl bg-blue-50/60 border border-blue-200/80 flex items-center justify-between">
+          <div>
+            <p class="text-xs text-[#1F4E78] font-bold">قيمة العقود المفتوحة حالياً</p>
+            <p id="bar-open-value" class="text-lg sm:text-xl font-extrabold text-[#1F4E78] mt-0.5 num-ltr">$0.00</p>
+            <p id="bar-active-trades-sub" class="text-[11px] text-slate-500 mt-0.5">0 صفقات نشطة</p>
+          </div>
+          <span class="text-2xl bg-white p-2.5 rounded-xl shadow-2xs">📂</span>
+        </div>
+
+        <!-- 4. إجمالي قيمة المحفظة (Net Liquidation) -->
+        <div class="p-3.5 rounded-xl bg-gradient-to-l from-[#143554] to-[#1F4E78] text-white flex items-center justify-between shadow-xs">
+          <div>
+            <p class="text-xs text-teal-100 font-bold">إجمالي قيمة المحفظة (Net Liq)</p>
+            <p id="bar-net-liq" class="text-lg sm:text-xl font-extrabold text-white mt-0.5 num-ltr">$0.00</p>
+            <p id="bar-net-pnl-sub" class="text-[11px] text-emerald-300 font-bold mt-0.5 num-ltr">صافي الربح: $0.00</p>
+          </div>
+          <span class="text-2xl bg-white/15 p-2.5 rounded-xl">💎</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- ========================================================= -->
+    <!-- 1. تبويب الإدخال السريع (نموذج موحد + معاينة فورية)       -->
+    <!-- ========================================================= -->
+    <section id="tab-entry" class="space-y-6">
+
+      <!-- الجدول المربع للإدخال + المعاينة الفورية -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+        
+        <!-- البطاقة اليمنى: نموذج الإدخال -->
+        <div class="lg:col-span-7 bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+          <div class="bg-[#1F4E78] text-white px-5 py-3.5 flex items-center justify-between">
+            <h2 class="font-extrabold text-base flex items-center gap-2">
+              <span>أولاً: بيانات العملية (شراء / بيع / حركة نقدية)</span>
+            </h2>
+            <span class="text-xs bg-white/15 px-2.5 py-1 rounded-lg">حفظ مباشر دون ماكرو</span>
+          </div>
+
+          <div class="p-5 space-y-4">
+            <!-- اختيار نوع العملية -->
+            <div class="bg-slate-50 p-3 rounded-xl border border-slate-200">
+              <label class="block text-xs font-bold text-slate-600 mb-2">نوع العملية المطلوب تسجيلها</label>
+              <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+                <button type="button" id="opTypeBuyBtn" onclick="setOperationType('buy')" class="py-2.5 px-3 rounded-xl font-extrabold text-xs sm:text-sm border-2 border-[#1F4E78] bg-[#1F4E78] text-white transition flex items-center justify-center gap-1.5 cursor-pointer">
+                  <span>🟢</span>
+                  <span>شراء (صفقة جديدة)</span>
+                </button>
+                <button type="button" id="opTypeSellBtn" onclick="setOperationType('sell')" class="py-2.5 px-3 rounded-xl font-extrabold text-xs sm:text-sm border-2 border-slate-300 bg-white text-slate-700 hover:bg-slate-100 transition flex items-center justify-center gap-1.5 cursor-pointer">
+                  <span>🔴</span>
+                  <span>بيع (إغلاق جزئي/كامل)</span>
+                </button>
+                <button type="button" id="opTypeCashBtn" onclick="setOperationType('cash')" class="py-2.5 px-3 rounded-xl font-extrabold text-xs sm:text-sm border-2 border-slate-300 bg-white text-slate-700 hover:bg-slate-100 transition flex items-center justify-center gap-1.5 cursor-pointer">
+                  <span>💳</span>
+                  <span>إيداع / سحب نقدي</span>
+                </button>
+              </div>
+            </div>
+
+            <!-- حقول عملية الشراء -->
+            <div id="buyFieldsContainer" class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <!-- شريط تنبيه السيولة المتاحة داخل نموذج الشراء -->
+              <div class="sm:col-span-2 flex flex-wrap items-center justify-between gap-2 px-3.5 py-2.5 rounded-xl bg-emerald-50 border border-emerald-200 text-xs">
+                <div class="flex items-center gap-2">
+                  <span class="font-bold text-emerald-900">السيولة المتاحة للشراء في محفظتك:</span>
+                  <span id="form-available-cash" class="font-extrabold text-sm text-emerald-700 num-ltr">$5,000.00</span>
+                </div>
+                <button type="button" onclick="useAllAvailableCash()" class="px-2.5 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs transition cursor-pointer">
+                  استخدام كامل السيولة المتاحة
+                </button>
+              </div>
+
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1">رمز السهم / المؤشر (Symbol) *</label>
+                <input type="text" id="buySymbol" placeholder="مثال: QQQ أو NVDA" oninput="this.value = this.value.toUpperCase(); updateLivePreview();" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:border-[#1F4E78] focus:ring-2 focus:ring-[#1F4E78]/20 outline-none font-bold text-slate-800 uppercase" />
+              </div>
+
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1">نوع العقد (Call / Put) *</label>
+                <select id="buyDirection" onchange="updateLivePreview()" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:border-[#1F4E78] focus:ring-2 focus:ring-[#1F4E78]/20 outline-none font-bold text-slate-800 bg-white">
+                  <option value="Call">Call (صعود)</option>
+                  <option value="Put">Put (هبوط)</option>
+                </select>
+              </div>
+
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1">سعر التنفيذ (Strike $) *</label>
+                <input type="number" step="0.01" id="buyStrike" placeholder="مثال: 500" oninput="updateLivePreview()" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:border-[#1F4E78] focus:ring-2 focus:ring-[#1F4E78]/20 outline-none font-bold text-slate-800 num-ltr" />
+              </div>
+
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1">تاريخ الانتهاء (Expiration)</label>
+                <input type="date" id="buyExpiry" onchange="updateLivePreview()" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:border-[#1F4E78] focus:ring-2 focus:ring-[#1F4E78]/20 outline-none font-semibold text-slate-800" />
+              </div>
+
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1">الميزانية المخصصة للصفقة ($) *</label>
+                <input type="number" step="0.01" min="0" id="buyBudget" placeholder="مثال: 1500" oninput="updateLivePreview()" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:border-[#1F4E78] focus:ring-2 focus:ring-[#1F4E78]/20 outline-none font-extrabold text-emerald-700 num-ltr" />
+              </div>
+
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1">سعر شراء العقد (Premium $) *</label>
+                <input type="number" step="0.01" min="0.01" id="buyPrice" placeholder="مثال: 1.85" oninput="updateLivePreview()" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:border-[#1F4E78] focus:ring-2 focus:ring-[#1F4E78]/20 outline-none font-extrabold text-[#1F4E78] num-ltr" />
+              </div>
+
+              <div class="sm:col-span-2">
+                <label class="block text-xs font-bold text-slate-700 mb-1">ملاحظة الصفقة (اختياري)</label>
+                <input type="text" id="buyNote" placeholder="مثال: اختراق مقاومة يومية - وقف خسارة 25%" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:border-[#1F4E78] outline-none text-sm text-slate-700" />
+              </div>
+            </div>
+
+            <!-- حقول عملية البيع -->
+            <div id="sellFieldsContainer" class="hidden grid-cols-1 sm:grid-cols-2 gap-4">
+              <div class="sm:col-span-2">
+                <label class="block text-xs font-bold text-slate-700 mb-1">اختر الصفقة المفتوحة المرتبطة *</label>
+                <select id="sellTradeId" onchange="onSelectTradeForSell()" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:border-[#0F766E] focus:ring-2 focus:ring-[#0F766E]/20 outline-none font-bold text-slate-800 bg-white">
+                  <option value="">-- اختر الصفقة من السجل --</option>
+                </select>
+              </div>
+
+              <div>
+                <div class="flex items-center justify-between mb-1">
+                  <label class="text-xs font-bold text-slate-700">عدد العقود المباعة *</label>
+                  <button type="button" onclick="fillMaxSellQty()" class="text-xs text-[#0F766E] hover:underline font-bold cursor-pointer">بيع كامل المتبقي</button>
+                </div>
+                <input type="number" step="1" min="1" id="sellQty" placeholder="مثال: 4" oninput="updateLivePreview()" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:border-[#0F766E] focus:ring-2 focus:ring-[#0F766E]/20 outline-none font-extrabold text-slate-800 num-ltr" />
+              </div>
+
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1">سعر بيع العقد ($) *</label>
+                <input type="number" step="0.01" min="0.01" id="sellPrice" placeholder="مثال: 2.60" oninput="updateLivePreview()" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:border-[#0F766E] focus:ring-2 focus:ring-[#0F766E]/20 outline-none font-extrabold text-emerald-700 num-ltr" />
+              </div>
+
+              <div class="sm:col-span-2">
+                <label class="block text-xs font-bold text-slate-700 mb-1">ملاحظة عملية البيع (اختياري)</label>
+                <input type="text" id="sellNote" placeholder="مثال: جني أرباح الهدف الأول" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:border-[#0F766E] outline-none text-sm text-slate-700" />
+              </div>
+            </div>
+
+            <!-- حقول الإيداع والسحب النقدي -->
+            <div id="cashFieldsContainer" class="hidden grid-cols-1 sm:grid-cols-2 gap-4">
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1">نوع الحركة النقدية *</label>
+                <select id="cashType" onchange="updateLivePreview()" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:border-amber-600 focus:ring-2 focus:ring-amber-500/20 outline-none font-bold text-slate-800 bg-white">
+                  <option value="DEPOSIT">➕ إيداع نقدي (تغذية المحفظة)</option>
+                  <option value="WITHDRAW">➖ سحب نقدي (سحب أرباح / سيولة)</option>
+                </select>
+              </div>
+
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1">المبلغ ($) *</label>
+                <input type="number" step="0.01" min="0.01" id="cashAmount" placeholder="مثال: 2500" oninput="updateLivePreview()" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:border-amber-600 focus:ring-2 focus:ring-amber-500/20 outline-none font-extrabold text-slate-900 num-ltr" />
+              </div>
+
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1">التاريخ</label>
+                <input type="date" id="cashDate" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:border-amber-600 outline-none font-semibold text-slate-800" />
+              </div>
+
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1">البيان / الملاحظة</label>
+                <input type="text" id="cashNote" placeholder="مثال: إيداع رأس مال إضافي عبر سهم" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:border-amber-600 outline-none text-sm text-slate-700" />
+              </div>
+            </div>
+
+            <!-- أزرار الحفظ والتفريغ -->
+            <div class="pt-3 border-t border-slate-200 flex flex-wrap items-center gap-3">
+              <button type="button" onclick="saveTransaction()" class="flex-1 min-w-[220px] py-3.5 px-5 rounded-xl bg-gradient-to-l from-emerald-600 to-teal-700 hover:from-emerald-700 hover:to-teal-800 text-white font-extrabold text-base shadow-md hover:shadow-lg transition flex items-center justify-center gap-2 cursor-pointer">
+                <span>💾</span>
+                <span>حفظ العملية وترحيلها تلقائياً</span>
+              </button>
+              <button type="button" onclick="resetEntryForm()" class="py-3.5 px-4 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-sm transition flex items-center justify-center gap-1.5 cursor-pointer">
+                <span>🧹</span>
+                <span>تفريغ الحقول</span>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- البطاقة اليسرى: المعاينة الفورية قبل الحفظ -->
+        <div class="lg:col-span-5 bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+          <div class="bg-[#0F766E] text-white px-5 py-3.5 flex items-center justify-between">
+            <h2 class="font-extrabold text-base">ثانياً: المعاينة الفورية وتأثير السيولة</h2>
+            <span id="previewTargetBadge" class="text-xs bg-white/20 px-2.5 py-1 rounded-lg font-bold">سجل الصفقات (الشراء)</span>
+          </div>
+
+          <div class="p-5 space-y-3">
+            <div class="flex justify-between items-center py-2 border-b border-slate-100 text-sm">
+              <span class="text-slate-600 font-semibold">السجل المستهدف للترحيل</span>
+              <span id="prevTargetText" class="font-extrabold text-[#1F4E78]">الصفقات (سجل الشراء)</span>
+            </div>
+
+            <div id="prevRowQty" class="flex justify-between items-center py-2 border-b border-slate-100 text-sm">
+              <span id="prevQtyLabel" class="text-slate-600 font-semibold">عدد العقود المحسوب ضمن الميزانية</span>
+              <span id="prevQtyValue" class="font-extrabold text-lg text-slate-900 num-ltr">0 عقد</span>
+            </div>
+
+            <div id="prevRowGross" class="flex justify-between items-center py-2 border-b border-slate-100 text-sm">
+              <span id="prevGrossLabel" class="text-slate-600 font-semibold">قيمة العلاوة الأساسية ($)</span>
+              <span id="prevGrossValue" class="font-bold text-slate-800 num-ltr">$0.00</span>
+            </div>
+
+            <div id="prevRowComm" class="flex justify-between items-center py-2 border-b border-slate-100 text-sm">
+              <span class="text-slate-600 font-semibold">العمولة التقديرية ($)</span>
+              <span id="prevCommValue" class="font-bold text-amber-700 num-ltr">$0.00</span>
+            </div>
+
+            <div id="prevRowOther" class="flex justify-between items-center py-2 border-b border-slate-100 text-sm">
+              <span class="text-slate-600 font-semibold">الرسوم التنظيمية الأخرى ($)</span>
+              <span id="prevOtherFeesValue" class="font-bold text-amber-700 num-ltr">$0.00</span>
+            </div>
+
+            <div id="prevRowVat" class="flex justify-between items-center py-2 border-b border-slate-100 text-sm">
+              <span class="text-slate-600 font-semibold">ضريبة القيمة المضافة (VAT 15%)</span>
+              <span id="prevVatValue" class="font-bold text-amber-700 num-ltr">$0.00</span>
+            </div>
+
+            <div class="flex justify-between items-center py-3 px-3.5 rounded-xl bg-slate-50 border border-slate-200">
+              <span id="prevNetLabel" class="text-slate-800 font-extrabold text-sm">إجمالي التكلفة شاملة الرسوم ($)</span>
+              <span id="prevNetValue" class="font-extrabold text-xl text-[#1F4E78] num-ltr">$0.00</span>
+            </div>
+
+            <!-- صف يوضح السيولة النقدية المتوقعة بعد تنفيذ العملية -->
+            <div class="flex justify-between items-center py-2.5 px-3.5 rounded-xl bg-emerald-50/80 border border-emerald-200 text-xs">
+              <span class="text-emerald-900 font-extrabold">السيولة المتاحة في المحفظة بعد العملية ($)</span>
+              <span id="prevPostCashValue" class="font-extrabold text-sm text-emerald-700 num-ltr">$0.00</span>
+            </div>
+
+            <div id="prevExtraRow" class="flex justify-between items-center py-2 px-3 rounded-xl bg-blue-50/70 text-xs">
+              <span id="prevExtraLabel" class="text-slate-600 font-bold">المتبقي من ميزانية الصفقة ($)</span>
+              <span id="prevExtraValue" class="font-extrabold text-slate-800 num-ltr">$0.00</span>
+            </div>
+
+            <!-- شارة حالة التحقق -->
+            <div id="prevStatusBox" class="mt-2 p-3 rounded-xl bg-slate-100 text-slate-600 text-xs font-bold text-center border border-slate-200">
+              أدخل بيانات الصفقة لعرض الحسابات الفورية
+            </div>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- سجل حركات الإيداع والسحب النقدي للمحفظة -->
+      <div class="bg-white rounded-2xl shadow-xs border border-slate-200 overflow-hidden">
+        <div class="bg-slate-800 text-white px-5 py-3 flex flex-wrap items-center justify-between gap-2">
+          <h3 class="font-extrabold text-sm flex items-center gap-2">
+            <span>📒</span>
+            <span>سجل حركات الإيداع والسحب النقدي في المحفظة</span>
+          </h3>
+          <div class="flex items-center gap-2">
+            <span id="cashLedgerCountBadge" class="text-xs bg-white/15 px-2.5 py-0.5 rounded-lg">0 حركة</span>
+            <button type="button" onclick="requestClearCashEntries()" class="px-2.5 py-1 rounded-lg bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold transition cursor-pointer">
+              🗑️ تصفير / حذف حركات الكاش
+            </button>
+          </div>
+        </div>
+        <div class="overflow-x-auto">
+          <table class="w-full text-xs sm:text-sm text-right whitespace-nowrap">
+            <thead class="bg-slate-50 text-slate-600 text-xs border-b border-slate-200">
+              <tr>
+                <th class="py-2.5 px-4">#</th>
+                <th class="py-2.5 px-4">نوع الحركة</th>
+                <th class="py-2.5 px-4">المبلغ ($)</th>
+                <th class="py-2.5 px-4">التاريخ</th>
+                <th class="py-2.5 px-4">البيان / الملاحظة</th>
+                <th class="py-2.5 px-4">حذف</th>
+              </tr>
+            </thead>
+            <tbody id="cashLedgerBody" class="divide-y divide-slate-100"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- 2. تبويب لوحة المؤشرات (Dashboard & Charts)                -->
+    <!-- ========================================================= -->
+    <section id="tab-dashboard" class="hidden space-y-6">
+      <!-- بطاقات المؤشرات الرئيسية الست (KPIs) -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+        <div class="bg-white rounded-2xl p-5 shadow-xs border border-slate-200 border-r-4 border-r-emerald-600">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-bold text-slate-500">السيولة النقدية المتاحة للشراء ($)</span>
+            <span class="text-xl">💵</span>
+          </div>
+          <p id="kpi-available-cash" class="text-2xl font-extrabold text-emerald-700 mt-2 num-ltr">$0.00</p>
+          <p id="kpi-net-liq-note" class="text-xs text-slate-500 mt-1">إجمالي قيمة المحفظة: <span class="font-bold num-ltr">$0.00</span></p>
+        </div>
+
+        <div class="bg-white rounded-2xl p-5 shadow-xs border border-slate-200 border-r-4 border-r-[#1F4E78]">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-bold text-slate-500">إجمالي تكلفة الصفقات المنفذة ($)</span>
+            <span class="text-xl">🏦</span>
+          </div>
+          <p id="kpi-invested" class="text-2xl font-extrabold text-[#1F4E78] mt-2 num-ltr">$0.00</p>
+          <p id="kpi-remaining-cost" class="text-xs text-slate-500 mt-1">تكلفة العقود المفتوحة حالياً: <span class="font-bold num-ltr">$0.00</span></p>
+        </div>
+
+        <div class="bg-white rounded-2xl p-5 shadow-xs border border-slate-200 border-r-4 border-r-[#0F766E]">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-bold text-slate-500">صافي الربح / الخسارة الإجمالي ($)</span>
+            <span class="text-xl">💎</span>
+          </div>
+          <p id="kpi-net-pnl" class="text-2xl font-extrabold text-emerald-600 mt-2 num-ltr">$0.00</p>
+          <p class="text-xs text-slate-500 mt-1">يشمل المحقق + غير المحقق بعد جميع الرسوم</p>
+        </div>
+
+        <div class="bg-white rounded-2xl p-5 shadow-xs border border-slate-200 border-r-4 border-r-emerald-500">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-bold text-slate-500">الربح / الخسارة المحققة ($)</span>
+            <span class="text-xl">💰</span>
+          </div>
+          <p id="kpi-realized" class="text-2xl font-extrabold text-emerald-600 mt-2 num-ltr">$0.00</p>
+          <p id="kpi-sold-contracts" class="text-xs text-slate-500 mt-1">من إجمالي <span class="font-bold">0</span> عقد مباع</p>
+        </div>
+
+        <div class="bg-white rounded-2xl p-5 shadow-xs border border-slate-200 border-r-4 border-r-amber-500">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-bold text-slate-500">الربح / الخسارة غير المحققة ($)</span>
+            <span class="text-xl">⏳</span>
+          </div>
+          <p id="kpi-unrealized" class="text-2xl font-extrabold text-slate-800 mt-2 num-ltr">$0.00</p>
+          <p id="kpi-open-contracts" class="text-xs text-slate-500 mt-1">لعدد <span class="font-bold">0</span> عقد مفتوح حسب السعر الحالي</p>
+        </div>
+
+        <div class="bg-white rounded-2xl p-5 shadow-xs border border-slate-200 border-r-4 border-r-indigo-500">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-bold text-slate-500">نسبة العائد على رأس المال المودع</span>
+            <span class="text-xl">📈</span>
+          </div>
+          <p id="kpi-roi" class="text-2xl font-extrabold text-indigo-700 mt-2 num-ltr">0.00%</p>
+          <p id="kpi-win-rate" class="text-xs text-slate-500 mt-1">نسبة الصفقات الرابحة: <span class="font-bold">0%</span> | الرسوم: <span id="kpi-total-fees" class="font-bold num-ltr">$0.00</span></p>
+        </div>
+      </div>
+
+      <!-- الرسوم البيانية الهندسية -->
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        <!-- رسم 0: توزيع المحفظة (سيولة متاحة مقابل عقود مفتوحة) -->
+        <div class="bg-white rounded-2xl p-5 shadow-xs border border-slate-200">
+          <h3 class="font-extrabold text-slate-800 text-sm mb-1">1. توزيع أصول المحفظة (السيولة المتاحة مقابل العقود المفتوحة)</h3>
+          <p class="text-xs text-slate-500 mb-4">نسبة الكاش المتاح للشراء مقارنة بالقيمة السوقية للمراكز المفتوحة</p>
+          <div class="h-64 flex items-center justify-center">
+            <canvas id="chartLiquidity"></canvas>
+          </div>
+        </div>
+
+        <!-- رسم 2: مخطط دائري لحالة الصفقات -->
+        <div class="bg-white rounded-2xl p-5 shadow-xs border border-slate-200">
+          <h3 class="font-extrabold text-slate-800 text-sm mb-1">2. توزيع الصفقات (الرابحة مقابل الخاسرة / المتعادلة)</h3>
+          <p class="text-xs text-slate-500 mb-4">نسبة الصفقات الرابحة من إجمالي الصفقات المسجلة</p>
+          <div class="h-64 flex items-center justify-center">
+            <canvas id="chartWinLoss"></canvas>
+          </div>
+        </div>
+
+        <!-- رسم 1: مقارنة Call مقابل Put -->
+        <div class="bg-white rounded-2xl p-5 shadow-xs border border-slate-200">
+          <h3 class="font-extrabold text-slate-800 text-sm mb-1">3. مقارنة الأداء والتكلفة: عقود Call مقابل Put</h3>
+          <p class="text-xs text-slate-500 mb-4">مقارنة رأس المال المستثمر وصافي الربح/الخسارة حسب اتجاه العقد</p>
+          <div class="h-64">
+            <canvas id="chartCallPut"></canvas>
+          </div>
+        </div>
+
+        <!-- رسم 3: الأداء حسب رمز السهم -->
+        <div class="bg-white rounded-2xl p-5 shadow-xs border border-slate-200">
+          <h3 class="font-extrabold text-slate-800 text-sm mb-1">4. صافي الربح / الخسارة حسب رمز السهم (Symbol)</h3>
+          <p class="text-xs text-slate-500 mb-4">تحديد الأسهم والمؤشرات الأكثر ربحية في محفظتك</p>
+          <div class="h-64">
+            <canvas id="chartBySymbol"></canvas>
+          </div>
+        </div>
+
+        <!-- رسم 4: منحنى أداء الصفقات التراكمي -->
+        <div class="lg:col-span-2 bg-white rounded-2xl p-5 shadow-xs border border-slate-200">
+          <h3 class="font-extrabold text-slate-800 text-sm mb-1">5. منحنى تطور صافي الربح / الخسارة عبر الصفقات</h3>
+          <p class="text-xs text-slate-500 mb-4">تتبع الأداء التراكمي والفردي من الصفقة الأولى حتى الأخيرة</p>
+          <div class="h-64">
+            <canvas id="chartCumulative"></canvas>
+          </div>
+        </div>
+      </div>
+
+      <!-- جداول ملخص تحليلية -->
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        <div class="bg-white rounded-2xl shadow-xs border border-slate-200 overflow-hidden">
+          <div class="bg-[#1F4E78] text-white px-4 py-3 font-bold text-sm">ملخص الأداء حسب نوع العقد (Call / Put)</div>
+          <div class="overflow-x-auto">
+            <table class="w-full text-sm text-right">
+              <thead class="bg-slate-50 text-slate-600 text-xs border-b border-slate-200">
+                <tr>
+                  <th class="py-2.5 px-3">النوع</th>
+                  <th class="py-2.5 px-3">عدد الصفقات</th>
+                  <th class="py-2.5 px-3">العقود</th>
+                  <th class="py-2.5 px-3">إجمالي التكلفة</th>
+                  <th class="py-2.5 px-3">صافي الربح/الخسارة</th>
+                </tr>
+              </thead>
+              <tbody id="summaryCallPutBody" class="divide-y divide-slate-100"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="bg-white rounded-2xl shadow-xs border border-slate-200 overflow-hidden">
+          <div class="bg-[#0F766E] text-white px-4 py-3 font-bold text-sm">ملخص الأداء حسب رمز السهم (Symbol)</div>
+          <div class="overflow-x-auto">
+            <table class="w-full text-sm text-right">
+              <thead class="bg-slate-50 text-slate-600 text-xs border-b border-slate-200">
+                <tr>
+                  <th class="py-2.5 px-3">الرمز</th>
+                  <th class="py-2.5 px-3">الصفقات</th>
+                  <th class="py-2.5 px-3">التكلفة</th>
+                  <th class="py-2.5 px-3">المبيعات الصافية</th>
+                  <th class="py-2.5 px-3">صافي الربح/الخسارة</th>
+                </tr>
+              </thead>
+              <tbody id="summarySymbolBody" class="divide-y divide-slate-100"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- 3. تبويب سجل الصفقات (الشراء)                             -->
+    <!-- ========================================================= -->
+    <section id="tab-trades" class="hidden space-y-4">
+      <div class="bg-white rounded-2xl p-4 shadow-xs border border-slate-200 flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h2 class="font-extrabold text-slate-800 text-base">سجل الصفقات (عمليات الشراء)</h2>
+          <p class="text-xs text-slate-500">يمكنك تعديل <strong>سعر السوق الحالي ($)</strong> مباشرة داخل الجدول لتحديث الربح غير المحقق فوراً، أو الضغط على «بيع» لإغلاق الصفقة.</p>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2">
+          <input type="text" id="filterTradeSearch" placeholder="بحث بالرمز (مثل QQQ)..." oninput="renderTradesTable()" class="px-3 py-2 rounded-xl border border-slate-300 text-xs font-semibold outline-none focus:border-[#1F4E78]" />
+          <select id="filterTradeType" onchange="renderTradesTable()" class="px-3 py-2 rounded-xl border border-slate-300 text-xs font-bold bg-white outline-none">
+            <option value="ALL">جميع الاتجاهات</option>
+            <option value="Call">Call فقط</option>
+            <option value="Put">Put فقط</option>
+          </select>
+          <select id="filterTradeStatus" onchange="renderTradesTable()" class="px-3 py-2 rounded-xl border border-slate-300 text-xs font-bold bg-white outline-none">
+            <option value="ALL">جميع الحالات</option>
+            <option value="OPEN">مفتوحة (متبقي عقود)</option>
+            <option value="CLOSED">مغلقة بالكامل</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="bg-white rounded-2xl shadow-xs border border-slate-200 overflow-hidden">
+        <div class="overflow-x-auto">
+          <table class="w-full text-xs sm:text-sm text-right whitespace-nowrap">
+            <thead class="bg-[#1F4E78] text-white text-xs">
+              <tr>
+                <th class="py-3 px-3">#</th>
+                <th class="py-3 px-3">الرمز</th>
+                <th class="py-3 px-3">الاتجاه</th>
+                <th class="py-3 px-3">Strike</th>
+                <th class="py-3 px-3">الانتهاء</th>
+                <th class="py-3 px-3">الميزانية</th>
+                <th class="py-3 px-3">سعر الشراء</th>
+                <th class="py-3 px-3">العقود</th>
+                <th class="py-3 px-3">العمولة + الرسوم + VAT</th>
+                <th class="py-3 px-3">إجمالي التكلفة</th>
+                <th class="py-3 px-3">المتبقي من الميزانية</th>
+                <th class="py-3 px-3">متوسط تكلفة العقد</th>
+                <th class="py-3 px-3 bg-teal-800">سعر السوق الحالي ($) ✎</th>
+                <th class="py-3 px-3">المباعة / المتبقية</th>
+                <th class="py-3 px-3">الربح المحقق</th>
+                <th class="py-3 px-3">غير المحقق</th>
+                <th class="py-3 px-3">صافي الربح/الخسارة</th>
+                <th class="py-3 px-3">العائد %</th>
+                <th class="py-3 px-3">التقييم</th>
+                <th class="py-3 px-3">إجراءات</th>
+              </tr>
+            </thead>
+            <tbody id="tradesTableBody" class="divide-y divide-slate-100"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- 4. تبويب سجل عمليات البيع                                 -->
+    <!-- ========================================================= -->
+    <section id="tab-sales" class="hidden space-y-4">
+      <div class="bg-white rounded-2xl p-4 shadow-xs border border-slate-200 flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h2 class="font-extrabold text-slate-800 text-base">سجل عمليات البيع (الإغلاق الجزئي والكامل)</h2>
+          <p class="text-xs text-slate-500">يتم احتساب رسوم SEC و FINRA TAF والعمولة وضريبة القيمة المضافة تلقائياً عند كل عملية بيع.</p>
+        </div>
+        <button onclick="setOperationType('sell'); switchTab('entry');" class="px-4 py-2 rounded-xl bg-[#0F766E] hover:bg-teal-800 text-white text-xs font-bold shadow cursor-pointer">
+          + تسجيل عملية بيع جديدة
+        </button>
+      </div>
+
+      <div class="bg-white rounded-2xl shadow-xs border border-slate-200 overflow-hidden">
+        <div class="overflow-x-auto">
+          <table class="w-full text-xs sm:text-sm text-right whitespace-nowrap">
+            <thead class="bg-[#0F766E] text-white text-xs">
+              <tr>
+                <th class="py-3 px-3">رقم البيع</th>
+                <th class="py-3 px-3">رقم الصفقة</th>
+                <th class="py-3 px-3">تفاصيل العقد</th>
+                <th class="py-3 px-3">العقود المباعة</th>
+                <th class="py-3 px-3">سعر البيع ($)</th>
+                <th class="py-3 px-3">إجمالي البيع ($)</th>
+                <th class="py-3 px-3">عمولة البيع ($)</th>
+                <th class="py-3 px-3">الرسوم التنظيمية ($)</th>
+                <th class="py-3 px-3">ضريبة VAT ($)</th>
+                <th class="py-3 px-3">صافي الحصيلة ($)</th>
+                <th class="py-3 px-3">تكلفة العقود المباعة</th>
+                <th class="py-3 px-3">الربح/الخسارة المحققة</th>
+                <th class="py-3 px-3">ملاحظة</th>
+                <th class="py-3 px-3">حذف</th>
+              </tr>
+            </thead>
+            <tbody id="salesTableBody" class="divide-y divide-slate-100"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- 5. تبويب إعدادات الرسوم (سهم)                             -->
+    <!-- ========================================================= -->
+    <section id="tab-fees" class="hidden space-y-5">
+      <div class="bg-white rounded-2xl p-5 shadow-xs border border-slate-200">
+        <div class="flex flex-wrap items-center justify-between gap-3 pb-4 mb-5 border-b border-slate-200">
+          <div>
+            <h2 class="font-extrabold text-slate-800 text-base">إعدادات العمولات والرسوم والضريبة (منصة سهم)</h2>
+            <p class="text-xs text-slate-500">أي تعديل هنا يُحفظ تلقائياً ويُعيد حساب جميع الصفقات وعمليات البيع فوراً.</p>
+          </div>
+          <div class="flex items-center gap-2">
+            <button onclick="saveFeeSettings()" class="px-4 py-2 rounded-xl bg-[#1F4E78] hover:bg-navy-900 text-white text-xs font-bold shadow cursor-pointer">
+              💾 حفظ الإعدادات
+            </button>
+            <button onclick="resetDefaultFees()" class="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold cursor-pointer">
+              ↺ استعادة الافتراضي
+            </button>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 text-sm">
+          <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200">
+            <label class="block text-xs font-bold text-slate-700 mb-1">عمولة العقد (علاوة ≤ $0.10)</label>
+            <input type="number" step="0.0001" id="fee-rateLow" class="w-full px-3 py-2 rounded-lg border border-slate-300 font-bold num-ltr bg-white" />
+          </div>
+          <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200">
+            <label class="block text-xs font-bold text-slate-700 mb-1">الحد الأدنى للعمولة (علاوة ≤ $0.10)</label>
+            <input type="number" step="0.01" id="fee-minLow" class="w-full px-3 py-2 rounded-lg border border-slate-300 font-bold num-ltr bg-white" />
+          </div>
+          <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200">
+            <label class="block text-xs font-bold text-slate-700 mb-1">عمولة العقد (علاوة &gt; $0.10)</label>
+            <input type="number" step="0.0001" id="fee-rateHigh" class="w-full px-3 py-2 rounded-lg border border-slate-300 font-bold num-ltr bg-white" />
+          </div>
+          <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200">
+            <label class="block text-xs font-bold text-slate-700 mb-1">الحد الأدنى للعمولة (علاوة &gt; $0.10)</label>
+            <input type="number" step="0.01" id="fee-minHigh" class="w-full px-3 py-2 rounded-lg border border-slate-300 font-bold num-ltr bg-white" />
+          </div>
+          <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200">
+            <label class="block text-xs font-bold text-slate-700 mb-1">رسوم ORF (لكل عقد)</label>
+            <input type="number" step="0.000001" id="fee-orf" class="w-full px-3 py-2 rounded-lg border border-slate-300 font-bold num-ltr bg-white" />
+          </div>
+          <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200">
+            <label class="block text-xs font-bold text-slate-700 mb-1">رسوم المقاصة OCC (لكل عقد - سقف $55)</label>
+            <input type="number" step="0.001" id="fee-occ" class="w-full px-3 py-2 rounded-lg border border-slate-300 font-bold num-ltr bg-white" />
+          </div>
+          <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200">
+            <label class="block text-xs font-bold text-slate-700 mb-1">رسوم التسوية Settlement (لكل عقد)</label>
+            <input type="number" step="0.01" id="fee-settlement" class="w-full px-3 py-2 rounded-lg border border-slate-300 font-bold num-ltr bg-white" />
+          </div>
+          <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200">
+            <label class="block text-xs font-bold text-slate-700 mb-1">رسوم CAT (لكل عقد - حد أدنى $0.01)</label>
+            <input type="number" step="0.0001" id="fee-cat" class="w-full px-3 py-2 rounded-lg border border-slate-300 font-bold num-ltr bg-white" />
+          </div>
+          <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200">
+            <label class="block text-xs font-bold text-slate-700 mb-1">رسوم SEC (عند البيع فقط من القيمة)</label>
+            <input type="number" step="0.0000001" id="fee-sec" class="w-full px-3 py-2 rounded-lg border border-slate-300 font-bold num-ltr bg-white" />
+          </div>
+          <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200">
+            <label class="block text-xs font-bold text-slate-700 mb-1">رسوم FINRA TAF (عند البيع فقط لكل عقد)</label>
+            <input type="number" step="0.00001" id="fee-finraTaf" class="w-full px-3 py-2 rounded-lg border border-slate-300 font-bold num-ltr bg-white" />
+          </div>
+          <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200">
+            <label class="block text-xs font-bold text-slate-700 mb-1">ضريبة القيمة المضافة VAT (مثال: 0.15 = 15%)</label>
+            <input type="number" step="0.01" id="fee-vat" class="w-full px-3 py-2 rounded-lg border border-slate-300 font-bold num-ltr bg-white" />
+          </div>
+          <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200">
+            <label class="block text-xs font-bold text-slate-700 mb-1">مضاعف العقد (Multiplier)</label>
+            <input type="number" step="1" id="fee-multiplier" class="w-full px-3 py-2 rounded-lg border border-slate-300 font-bold num-ltr bg-white" />
+          </div>
+          <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200">
+            <label class="block text-xs font-bold text-slate-700 mb-1">رسوم إضافية لكل عقد ($)</label>
+            <input type="number" step="0.01" id="fee-extraFee" class="w-full px-3 py-2 rounded-lg border border-slate-300 font-bold num-ltr bg-white" />
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- تذييل الصفحة -->
+  <footer class="bg-white border-t border-slate-200 py-3.5 px-4 text-center text-xs text-slate-500 mt-8">
+    حاسبة متعددة صفقات خيارات سهم • يتم حفظ بياناتك تلقائياً في المتصفح مع دعم التصدير والاستيراد الكامل بصيغة Excel (.xlsx)
+  </footer>
+
+  <!-- ========================================================= -->
+  <!-- المنطق البرمجي والمعادلات الحسابية                        -->
+  <!-- ========================================================= -->
+  <script>
+    // الإعدادات الافتراضية لرسوم خيارات سهم (مطابقة 100% لملف الإكسل)
+    const DEFAULT_FEES = {
+      rateLow: 0.49,
+      minLow: 0.99,
+      rateHigh: 0.99,
+      minHigh: 1.99,
+      orf: 0.013346,
+      occ: 0.02,
+      settlement: 0.18,
+      cat: 0.0003,
+      sec: 0.0000206,
+      finraTaf: 0.00329,
+      vat: 0.15,
+      multiplier: 100,
+      extraFee: 0
+    };
+
+    const STORAGE_KEYS = {
+      FEES: 'sahm_options_fees_v1',
+      TRADES: 'sahm_options_trades_v1',
+      SALES: 'sahm_options_sales_v1',
+      CASH: 'sahm_options_cash_v1'
+    };
+
+    let feeSettings = { ...DEFAULT_FEES };
+    let trades = [];
+    let sales = [];
+    let cashEntries = [];
+    let currentOpType = 'buy';
+    let charts = {};
+
+    // تهيئة التطبيق عند التحميل
+    window.addEventListener('DOMContentLoaded', () => {
+      loadFromStorage();
+      populateFeeInputs();
+      setDefaultExpiryDate();
+      refreshAll();
+    });
+
+    function loadFromStorage() {
+      try {
+        const savedFees = localStorage.getItem(STORAGE_KEYS.FEES);
+        if (savedFees) feeSettings = { ...DEFAULT_FEES, ...JSON.parse(savedFees) };
+
+        const savedTrades = localStorage.getItem(STORAGE_KEYS.TRADES);
+        if (savedTrades) trades = JSON.parse(savedTrades);
+
+        const savedSales = localStorage.getItem(STORAGE_KEYS.SALES);
+        if (savedSales) sales = JSON.parse(savedSales);
+
+        const savedCash = localStorage.getItem(STORAGE_KEYS.CASH);
+        if (savedCash) {
+          cashEntries = JSON.parse(savedCash);
+        } else {
+          // يبدأ رصيد الإيداعات النقدية من $0.00 بدون أي مبلغ افتراضي أو وهمي
+          cashEntries = [];
+        }
+      } catch (e) {
+        console.error('Error reading localStorage:', e);
+        cashEntries = [];
+      }
+    }
+
+    function saveToStorage() {
+      try {
+        localStorage.setItem(STORAGE_KEYS.FEES, JSON.stringify(feeSettings));
+        localStorage.setItem(STORAGE_KEYS.TRADES, JSON.stringify(trades));
+        localStorage.setItem(STORAGE_KEYS.SALES, JSON.stringify(sales));
+        localStorage.setItem(STORAGE_KEYS.CASH, JSON.stringify(cashEntries));
+      } catch (e) {
+        showToast('تعذر الحفظ التلقائي في المتصفح', 'error');
+      }
+    }
+
+    function setDefaultExpiryDate() {
+      const el = document.getElementById('buyExpiry');
+      if (el && !el.value) {
+        const nextFriday = new Date();
+        nextFriday.setDate(nextFriday.getDate() + ((5 - nextFriday.getDay() + 7) % 7 || 7));
+        el.value = nextFriday.toISOString().split('T')[0];
+      }
+      const cashDateEl = document.getElementById('cashDate');
+      if (cashDateEl && !cashDateEl.value) {
+        cashDateEl.value = new Date().toISOString().split('T')[0];
+      }
+    }
+
+    // =========================================================
+    // المعادلات الحسابية الدقيقة للشراء والبيع
+    // =========================================================
+    function calculateBuyMetrics(budget, price) {
+      const f = feeSettings;
+      const B = Number(budget) || 0;
+      const P = Number(price) || 0;
+
+      if (B <= 0 || P <= 0) {
+        return {
+          qty: 0, grossPremium: 0, comm: 0, otherFees: 0, vat: 0,
+          totalCost: 0, remainingBudget: B, avgCostPerContract: 0
+        };
+      }
+
+      const rate = P <= 0.10 ? f.rateLow : f.rateHigh;
+      const minComm = P <= 0.10 ? f.minLow : f.minHigh;
+      const fixOtherPerContract = f.orf + Math.min(f.occ, 55) + f.settlement + f.extraFee;
+
+      const maxPossible = Math.floor(B / (P * f.multiplier));
+      let chosenQ = 0;
+
+      for (let q = maxPossible; q >= 1; q--) {
+        const comm = Math.max(q * rate, minComm);
+        const other = q * fixOtherPerContract + Math.max(q * f.cat, 0.01);
+        const tax = (comm + other) * f.vat;
+        const cost = q * P * f.multiplier + comm + other + tax;
+        if (cost <= B + 1e-9) {
+          chosenQ = q;
+          break;
+        }
+      }
+
+      if (chosenQ === 0) {
+        return {
+          qty: 0, grossPremium: 0, comm: 0, otherFees: 0, vat: 0,
+          totalCost: 0, remainingBudget: B, avgCostPerContract: 0
+        };
+      }
+
+      const grossPremium = chosenQ * P * f.multiplier;
+      const comm = Math.max(chosenQ * rate, minComm);
+      const otherFees = chosenQ * fixOtherPerContract + Math.max(chosenQ * f.cat, 0.01);
+      const vat = (comm + otherFees) * f.vat;
+      const totalCost = grossPremium + comm + otherFees + vat;
+      const remainingBudget = B - totalCost;
+      const avgCostPerContract = totalCost / chosenQ;
+
+      return {
+        qty: chosenQ,
+        grossPremium,
+        comm,
+        otherFees,
+        vat,
+        totalCost,
+        remainingBudget,
+        avgCostPerContract
+      };
+    }
+
+    function calculateSellMetrics(qtySold, sellPrice, avgCostPerContract) {
+      const f = feeSettings;
+      const Qs = Math.floor(Number(qtySold) || 0);
+      const Ps = Number(sellPrice) || 0;
+
+      if (Qs <= 0 || Ps <= 0) {
+        return {
+          qty: 0, grossSale: 0, comm: 0, otherFees: 0, vat: 0,
+          totalFees: 0, netProceeds: 0, costBasis: 0, realizedPnL: 0
+        };
+      }
+
+      const grossSale = Qs * Ps * f.multiplier;
+      const sellRate = Ps <= 0.10 ? f.rateLow : f.rateHigh;
+      const sellMin = Ps <= 0.10 ? f.minLow : f.minHigh;
+      const fixOtherPerContract = f.orf + Math.min(f.occ, 55) + f.settlement + f.extraFee;
+
+      const comm = Math.max(Qs * sellRate, sellMin);
+      const otherFees =
+        Qs * fixOtherPerContract +
+        Math.max(Qs * f.cat, 0.01) +
+        Math.max(grossSale * f.sec, 0.01) +
+        Math.max(Qs * f.finraTaf, 0.01);
+      const vat = (comm + otherFees) * f.vat;
+      const totalFees = comm + otherFees + vat;
+      const netProceeds = grossSale - totalFees;
+      const costBasis = Qs * (Number(avgCostPerContract) || 0);
+      const realizedPnL = netProceeds - costBasis;
+
+      return {
+        qty: Qs,
+        grossSale,
+        comm,
+        otherFees,
+        vat,
+        totalFees,
+        netProceeds,
+        costBasis,
+        realizedPnL
+      };
+    }
+
+    // حساب الحالة الكاملة لجميع الصفقات وعمليات البيع بناءً على إعدادات الرسوم الحالية
+    function getComputedData() {
+      const computedTrades = trades.map((t, index) => {
+        const displayIndex = index + 1;
+        const buyCalc = calculateBuyMetrics(t.budget, t.buyPrice);
+        const currentPrice = t.currentPrice !== undefined && t.currentPrice !== null && t.currentPrice !== ''
+          ? Number(t.currentPrice)
+          : Number(t.buyPrice);
+
+        const relatedSales = sales.filter(s => s.tradeId === t.id);
+        let soldContracts = 0;
+        let netSalesProceeds = 0;
+        let realizedPnL = 0;
+        let totalSellFees = 0;
+
+        relatedSales.forEach(s => {
+          const sc = calculateSellMetrics(s.qty, s.sellPrice, buyCalc.avgCostPerContract);
+          soldContracts += sc.qty;
+          netSalesProceeds += sc.netProceeds;
+          realizedPnL += sc.realizedPnL;
+          totalSellFees += sc.totalFees;
+        });
+
+        const remainingContracts = Math.max(0, buyCalc.qty - soldContracts);
+        const currentValueRemaining = remainingContracts * currentPrice * feeSettings.multiplier;
+        const costOfRemaining = remainingContracts * buyCalc.avgCostPerContract;
+        const unrealizedPnL = currentValueRemaining - costOfRemaining;
+        const netTradePnL = realizedPnL + unrealizedPnL;
+        const returnPct = buyCalc.totalCost > 0 ? (netTradePnL / buyCalc.totalCost) * 100 : 0;
+
+        let evaluation = 'أدخل الميزانية والسعر';
+        let evalClass = 'bg-slate-100 text-slate-600';
+        if (buyCalc.qty === 0) {
+          evaluation = 'الميزانية لا تكفي لعقد واحد';
+          evalClass = 'bg-amber-100 text-amber-800';
+        } else if (buyCalc.remainingBudget < -0.001) {
+          evaluation = 'تجاوز الميزانية – راجع الرسوم';
+          evalClass = 'bg-rose-100 text-rose-800';
+        } else if (remainingContracts === 0 && buyCalc.qty > 0) {
+          evaluation = netTradePnL >= 0 ? 'مغلقة بربح محقق' : 'مغلقة بخسارة محققة';
+          evalClass = netTradePnL >= 0 ? 'bg-emerald-100 text-emerald-800' : 'bg-rose-100 text-rose-800';
+        } else if (netTradePnL <= 0) {
+          evaluation = 'خسارة / تعادل حسب السعر الحالي';
+          evalClass = 'bg-rose-50 text-rose-700';
+        } else {
+          evaluation = 'ربح حسب السعر الحالي – راجع المخاطر';
+          evalClass = 'bg-emerald-50 text-emerald-700';
+        }
+
+        return {
+          ...t,
+          displayIndex,
+          ...buyCalc,
+          currentPrice,
+          soldContracts,
+          remainingContracts,
+          currentValueRemaining,
+          netSalesProceeds,
+          realizedPnL,
+          unrealizedPnL,
+          netTradePnL,
+          returnPct,
+          totalBuyFees: buyCalc.comm + buyCalc.otherFees + buyCalc.vat,
+          totalSellFees,
+          evaluation,
+          evalClass
+        };
+      });
+
+      const tradeMap = new Map(computedTrades.map(ct => [ct.id, ct]));
+
+      const computedSales = sales.map((s, idx) => {
+        const parent = tradeMap.get(s.tradeId);
+        const avgCost = parent ? parent.avgCostPerContract : 0;
+        const sc = calculateSellMetrics(s.qty, s.sellPrice, avgCost);
+        return {
+          ...s,
+          displayIndex: idx + 1,
+          parentTrade: parent,
+          ...sc
+        };
+      });
+
+      // حسابات المحفظة وصافي السيولة النقدية
+      const totalDeposits = cashEntries
+        .filter(c => c.type === 'DEPOSIT')
+        .reduce((sum, c) => sum + (Number(c.amount) || 0), 0);
+      const totalWithdrawals = cashEntries
+        .filter(c => c.type === 'WITHDRAW')
+        .reduce((sum, c) => sum + (Number(c.amount) || 0), 0);
+      const netDeposits = totalDeposits - totalWithdrawals;
+
+      const totalBuyOutflow = computedTrades.reduce((sum, t) => sum + t.totalCost, 0);
+      const totalSellInflow = computedSales.reduce((sum, s) => sum + s.netProceeds, 0);
+
+      // السيولة النقدية المتاحة للشراء الآن
+      const availableCash = netDeposits - totalBuyOutflow + totalSellInflow;
+      // القيمة السوقية للعقود المفتوحة حالياً
+      const openPositionsMarketValue = computedTrades.reduce((sum, t) => sum + t.currentValueRemaining, 0);
+      // إجمالي قيمة المحفظة (Net Liquidation Value)
+      const netLiquidationValue = availableCash + openPositionsMarketValue;
+
+      const portfolio = {
+        totalDeposits,
+        totalWithdrawals,
+        netDeposits,
+        totalBuyOutflow,
+        totalSellInflow,
+        availableCash,
+        openPositionsMarketValue,
+        netLiquidationValue
+      };
+
+      return { computedTrades, computedSales, portfolio };
+    }
+
+    // =========================================================
+    // إدارة التبويبات ونموذج الإدخال السريع
+    // =========================================================
+    function switchTab(tabName) {
+      ['entry', 'dashboard', 'trades', 'sales', 'fees'].forEach(t => {
+        document.getElementById(`tab-${t}`).classList.add('hidden');
+        document.getElementById(`tab-btn-${t}`).classList.remove('active');
+      });
+      document.getElementById(`tab-${tabName}`).classList.remove('hidden');
+      document.getElementById(`tab-btn-${tabName}`).classList.add('active');
+
+      if (tabName === 'dashboard') {
+        renderDashboard();
+      }
+    }
+
+    function setOperationType(type) {
+      currentOpType = type;
+      const buyBtn = document.getElementById('opTypeBuyBtn');
+      const sellBtn = document.getElementById('opTypeSellBtn');
+      const cashBtn = document.getElementById('opTypeCashBtn');
+      const buyFields = document.getElementById('buyFieldsContainer');
+      const sellFields = document.getElementById('sellFieldsContainer');
+      const cashFields = document.getElementById('cashFieldsContainer');
+
+      const inactiveClass = 'py-2.5 px-3 rounded-xl font-extrabold text-xs sm:text-sm border-2 border-slate-300 bg-white text-slate-700 hover:bg-slate-100 transition flex items-center justify-center gap-1.5 cursor-pointer';
+
+      buyBtn.className = inactiveClass;
+      sellBtn.className = inactiveClass;
+      cashBtn.className = inactiveClass;
+
+      buyFields.classList.add('hidden');
+      buyFields.classList.remove('grid');
+      sellFields.classList.add('hidden');
+      sellFields.classList.remove('grid');
+      cashFields.classList.add('hidden');
+      cashFields.classList.remove('grid');
+
+      if (type === 'buy') {
+        buyBtn.className = 'py-2.5 px-3 rounded-xl font-extrabold text-xs sm:text-sm border-2 border-[#1F4E78] bg-[#1F4E78] text-white transition flex items-center justify-center gap-1.5 cursor-pointer';
+        buyFields.classList.remove('hidden');
+        buyFields.classList.add('grid');
+      } else if (type === 'sell') {
+        sellBtn.className = 'py-2.5 px-3 rounded-xl font-extrabold text-xs sm:text-sm border-2 border-[#0F766E] bg-[#0F766E] text-white transition flex items-center justify-center gap-1.5 cursor-pointer';
+        sellFields.classList.remove('hidden');
+        sellFields.classList.add('grid');
+        populateSellTradeDropdown();
+      } else {
+        cashBtn.className = 'py-2.5 px-3 rounded-xl font-extrabold text-xs sm:text-sm border-2 border-amber-600 bg-amber-600 text-white transition flex items-center justify-center gap-1.5 cursor-pointer';
+        cashFields.classList.remove('hidden');
+        cashFields.classList.add('grid');
+      }
+      updateLivePreview();
+    }
+
+    function useAllAvailableCash() {
+      const { portfolio } = getComputedData();
+      if (portfolio.availableCash <= 0) {
+        return showToast('لا توجد سيولة نقدية متاحة في المحفظة حالياً', 'warning');
+      }
+      document.getElementById('buyBudget').value = portfolio.availableCash.toFixed(2);
+      updateLivePreview();
+    }
+
+    function populateSellTradeDropdown() {
+      const { computedTrades } = getComputedData();
+      const select = document.getElementById('sellTradeId');
+      const currentVal = select.value;
+      const openTrades = computedTrades.filter(t => t.remainingContracts > 0);
+
+      select.innerHTML = '<option value="">-- اختر الصفقة المفتوحة من السجل --</option>';
+      openTrades.forEach(t => {
+        const opt = document.createElement('option');
+        opt.value = t.id;
+        opt.textContent = `#${t.displayIndex} | ${t.symbol} ${t.direction} $${t.strike} (المتبقي: ${t.remainingContracts} عقد | متوسط التكلفة: $${t.avgCostPerContract.toFixed(2)})`;
+        select.appendChild(opt);
+      });
+
+      if (openTrades.some(t => t.id === currentVal)) {
+        select.value = currentVal;
+      }
+    }
+
+    function onSelectTradeForSell() {
+      const tradeId = document.getElementById('sellTradeId').value;
+      const { computedTrades } = getComputedData();
+      const trade = computedTrades.find(t => t.id === tradeId);
+      if (trade) {
+        if (!document.getElementById('sellQty').value) {
+          document.getElementById('sellQty').value = trade.remainingContracts;
+        }
+        if (!document.getElementById('sellPrice').value) {
+          document.getElementById('sellPrice').value = trade.currentPrice;
+        }
+      }
+      updateLivePreview();
+    }
+
+    function fillMaxSellQty() {
+      const tradeId = document.getElementById('sellTradeId').value;
+      const { computedTrades } = getComputedData();
+      const trade = computedTrades.find(t => t.id === tradeId);
+      if (trade) {
+        document.getElementById('sellQty').value = trade.remainingContracts;
+        updateLivePreview();
+      } else {
+        showToast('يرجى اختيار الصفقة أولاً', 'warning');
+      }
+    }
+
+    function updateLivePreview() {
+      const { portfolio, computedTrades } = getComputedData();
+      const targetBadge = document.getElementById('previewTargetBadge');
+      const targetText = document.getElementById('prevTargetText');
+      const qtyLabel = document.getElementById('prevQtyLabel');
+      const qtyVal = document.getElementById('prevQtyValue');
+      const grossLabel = document.getElementById('prevGrossLabel');
+      const grossVal = document.getElementById('prevGrossValue');
+      const commVal = document.getElementById('prevCommValue');
+      const otherVal = document.getElementById('prevOtherFeesValue');
+      const vatVal = document.getElementById('prevVatValue');
+      const netLabel = document.getElementById('prevNetLabel');
+      const netVal = document.getElementById('prevNetValue');
+      const postCashVal = document.getElementById('prevPostCashValue');
+      const extraRow = document.getElementById('prevExtraRow');
+      const extraLabel = document.getElementById('prevExtraLabel');
+      const extraVal = document.getElementById('prevExtraValue');
+      const statusBox = document.getElementById('prevStatusBox');
+
+      const feeRows = ['prevRowQty', 'prevRowGross', 'prevRowComm', 'prevRowOther', 'prevRowVat'];
+
+      if (currentOpType === 'buy') {
+        feeRows.forEach(id => document.getElementById(id).classList.remove('hidden'));
+        extraRow.classList.remove('hidden');
+
+        targetBadge.textContent = 'سجل الصفقات (الشراء)';
+        targetText.textContent = 'الصفقات (سجل الشراء)';
+        qtyLabel.textContent = 'عدد العقود المحسوب ضمن الميزانية';
+        grossLabel.textContent = 'قيمة العلاوة الأساسية ($)';
+        netLabel.textContent = 'إجمالي التكلفة شاملة الرسوم ($)';
+        extraLabel.textContent = 'المتبقي من ميزانية الصفقة ($)';
+
+        const symbol = document.getElementById('buySymbol').value.trim();
+        const budget = parseFloat(document.getElementById('buyBudget').value) || 0;
+        const price = parseFloat(document.getElementById('buyPrice').value) || 0;
+
+        const calc = calculateBuyMetrics(budget, price);
+        const postCash = portfolio.availableCash - calc.totalCost;
+
+        qtyVal.textContent = `${calc.qty} عقد`;
+        grossVal.textContent = formatMoney(calc.grossPremium);
+        commVal.textContent = formatMoney(calc.comm);
+        otherVal.textContent = formatMoney(calc.otherFees);
+        vatVal.textContent = formatMoney(calc.vat);
+        netVal.textContent = formatMoney(calc.totalCost);
+        netVal.className = 'font-extrabold text-xl text-[#1F4E78] num-ltr';
+
+        postCashVal.textContent = formatMoney(postCash);
+        postCashVal.className = `font-extrabold text-sm num-ltr ${postCash >= 0 ? 'text-emerald-700' : 'text-rose-700'}`;
+
+        extraVal.textContent = formatMoney(calc.remainingBudget);
+        extraVal.className = 'font-extrabold text-slate-800 num-ltr';
+
+        if (!symbol || budget <= 0 || price <= 0) {
+          statusBox.className = 'mt-2 p-3 rounded-xl bg-slate-100 text-slate-600 text-xs font-bold text-center border border-slate-200';
+          statusBox.textContent = 'أدخل الرمز والميزانية وسعر الشراء لإظهار الحساب الفوري';
+        } else if (calc.qty === 0) {
+          statusBox.className = 'mt-2 p-3 rounded-xl bg-rose-50 text-rose-700 text-xs font-bold text-center border border-rose-200';
+          statusBox.textContent = '⚠️ الميزانية المدخلة لا تكفي لشراء عقد واحد مع الرسوم والضريبة';
+        } else if (calc.totalCost > portfolio.availableCash + 1e-6) {
+          statusBox.className = 'mt-2 p-3 rounded-xl bg-amber-50 text-amber-800 text-xs font-bold text-center border border-amber-300';
+          statusBox.textContent = `⚠️ تنبيه: تكلفة الصفقة (${formatMoney(calc.totalCost)}) تتجاوز السيولة المتاحة (${formatMoney(portfolio.availableCash)})!`;
+        } else {
+          statusBox.className = 'mt-2 p-3 rounded-xl bg-emerald-50 text-emerald-800 text-xs font-bold text-center border border-emerald-200';
+          statusBox.textContent = `✅ جاهز للحفظ: ${calc.qty} عقد بمتوسط تكلفة ${formatMoney(calc.avgCostPerContract)} للعقد`;
+        }
+      } else if (currentOpType === 'sell') {
+        feeRows.forEach(id => document.getElementById(id).classList.remove('hidden'));
+        extraRow.classList.remove('hidden');
+
+        targetBadge.textContent = 'سجل عمليات البيع';
+        targetText.textContent = 'عمليات البيع (إغلاق جزئي/كامل)';
+        qtyLabel.textContent = 'عدد العقود المباعة';
+        grossLabel.textContent = 'إجمالي قيمة البيع قبل الرسوم ($)';
+        netLabel.textContent = 'صافي حصيلة البيع بعد الرسوم ($)';
+        extraLabel.textContent = 'الربح / الخسارة المحققة التقديرية ($)';
+
+        const tradeId = document.getElementById('sellTradeId').value;
+        const qtySold = parseInt(document.getElementById('sellQty').value, 10) || 0;
+        const sellPrice = parseFloat(document.getElementById('sellPrice').value) || 0;
+
+        const trade = computedTrades.find(t => t.id === tradeId);
+        const avgCost = trade ? trade.avgCostPerContract : 0;
+
+        const calc = calculateSellMetrics(qtySold, sellPrice, avgCost);
+        const postCash = portfolio.availableCash + calc.netProceeds;
+
+        qtyVal.textContent = `${calc.qty} عقد`;
+        grossVal.textContent = formatMoney(calc.grossSale);
+        commVal.textContent = formatMoney(calc.comm);
+        otherVal.textContent = formatMoney(calc.otherFees);
+        vatVal.textContent = formatMoney(calc.vat);
+        netVal.textContent = formatMoney(calc.netProceeds);
+        netVal.className = 'font-extrabold text-xl text-[#0F766E] num-ltr';
+
+        postCashVal.textContent = formatMoney(postCash);
+        postCashVal.className = 'font-extrabold text-sm text-emerald-700 num-ltr';
+
+        extraVal.textContent = formatSignedMoney(calc.realizedPnL);
+        extraVal.className = `font-extrabold num-ltr ${calc.realizedPnL >= 0 ? 'text-emerald-700' : 'text-rose-700'}`;
+
+        if (!trade) {
+          statusBox.className = 'mt-2 p-3 rounded-xl bg-slate-100 text-slate-600 text-xs font-bold text-center border border-slate-200';
+          statusBox.textContent = 'اختر الصفقة المفتوحة من القائمة أعلاه';
+        } else if (qtySold <= 0 || sellPrice <= 0) {
+          statusBox.className = 'mt-2 p-3 rounded-xl bg-slate-100 text-slate-600 text-xs font-bold text-center border border-slate-200';
+          statusBox.textContent = 'أدخل عدد العقود المباعة وسعر البيع';
+        } else if (qtySold > trade.remainingContracts) {
+          statusBox.className = 'mt-2 p-3 rounded-xl bg-rose-50 text-rose-700 text-xs font-bold text-center border border-rose-200';
+          statusBox.textContent = `⚠️ خطأ: العقود المباعة (${qtySold}) تتجاوز العقود المتبقية (${trade.remainingContracts})`;
+        } else {
+          statusBox.className = 'mt-2 p-3 rounded-xl bg-emerald-50 text-emerald-800 text-xs font-bold text-center border border-emerald-200';
+          statusBox.textContent = `✅ جاهز لترحيل بيع ${qtySold} عقد من صفقة #${trade.displayIndex} (${trade.symbol})`;
+        }
+      } else {
+        // معاينة حركة الإيداع أو السحب النقدي
+        feeRows.forEach(id => document.getElementById(id).classList.add('hidden'));
+        extraRow.classList.add('hidden');
+
+        const cashType = document.getElementById('cashType').value;
+        const amount = parseFloat(document.getElementById('cashAmount').value) || 0;
+        const isDeposit = cashType === 'DEPOSIT';
+        const postCash = isDeposit ? (portfolio.availableCash + amount) : (portfolio.availableCash - amount);
+
+        targetBadge.textContent = 'سجل نقدية المحفظة';
+        targetText.textContent = isDeposit ? 'إيداع نقدي في المحفظة' : 'سحب نقدي من المحفظة';
+        netLabel.textContent = isDeposit ? 'مبلغ الإيداع المضاف ($)' : 'مبلغ السحب المخصوم ($)';
+        netVal.textContent = (isDeposit ? '+' : '-') + formatMoney(amount);
+        netVal.className = `font-extrabold text-xl num-ltr ${isDeposit ? 'text-emerald-700' : 'text-amber-700'}`;
+
+        postCashVal.textContent = formatMoney(postCash);
+        postCashVal.className = `font-extrabold text-sm num-ltr ${postCash >= 0 ? 'text-emerald-700' : 'text-rose-700'}`;
+
+        if (amount <= 0) {
+          statusBox.className = 'mt-2 p-3 rounded-xl bg-slate-100 text-slate-600 text-xs font-bold text-center border border-slate-200';
+          statusBox.textContent = 'أدخل مبلغ الإيداع أو السحب النقدي لتحديث رصيد المحفظة';
+        } else if (!isDeposit && amount > portfolio.availableCash + 1e-6) {
+          statusBox.className = 'mt-2 p-3 rounded-xl bg-rose-50 text-rose-700 text-xs font-bold text-center border border-rose-200';
+          statusBox.textContent = `⚠️ تنبيه: مبلغ السحب يتجاوز السيولة النقدية المتاحة (${formatMoney(portfolio.availableCash)})`;
+        } else {
+          statusBox.className = 'mt-2 p-3 rounded-xl bg-emerald-50 text-emerald-800 text-xs font-bold text-center border border-emerald-200';
+          statusBox.textContent = `✅ جاهز لتسجيل ${isDeposit ? 'الإيداع' : 'السحب'} وتحديث السيولة المتاحة فوراً`;
+        }
+      }
+    }
+
+    function saveTransaction() {
+      const { portfolio } = getComputedData();
+
+      if (currentOpType === 'buy') {
+        const symbol = document.getElementById('buySymbol').value.trim().toUpperCase();
+        const direction = document.getElementById('buyDirection').value;
+        const strike = parseFloat(document.getElementById('buyStrike').value);
+        const expiry = document.getElementById('buyExpiry').value || '';
+        const budget = parseFloat(document.getElementById('buyBudget').value);
+        const buyPrice = parseFloat(document.getElementById('buyPrice').value);
+        const note = document.getElementById('buyNote').value.trim();
+
+        if (!symbol) return showToast('يرجى إدخال رمز السهم أو المؤشر (مثل QQQ)', 'error');
+        if (isNaN(strike) || strike <= 0) return showToast('يرجى إدخال سعر التنفيذ (Strike) بشكل صحيح', 'error');
+        if (isNaN(budget) || budget <= 0) return showToast('يرجى إدخال ميزانية الصفقة', 'error');
+        if (isNaN(buyPrice) || buyPrice <= 0) return showToast('يرجى إدخال سعر شراء العقد', 'error');
+
+        const calc = calculateBuyMetrics(budget, buyPrice);
+        if (calc.qty <= 0) {
+          return showToast('الميزانية لا تكفي لشراء عقد واحد بعد احتساب الرسوم والضريبة', 'error');
+        }
+
+        const executeBuy = () => {
+          const newTrade = {
+            id: 'TRD-' + Date.now() + '-' + Math.floor(Math.random() * 1000),
+            symbol,
+            direction,
+            strike,
+            expiry,
+            budget,
+            buyPrice,
+            currentPrice: buyPrice,
+            note,
+            createdAt: new Date().toISOString()
+          };
+
+          trades.push(newTrade);
+          saveToStorage();
+          resetEntryForm();
+          refreshAll();
+          showToast(`تم حفظ صفقة شراء ${symbol} (${calc.qty} عقد) وخصم ${formatMoney(calc.totalCost)} من السيولة!`, 'success');
+        };
+
+        if (calc.totalCost > portfolio.availableCash + 1e-6) {
+          openConfirmModal(
+            'تكلفة الصفقة تتجاوز السيولة المتاحة',
+            `إجمالي تكلفة هذه الصفقة (${formatMoney(calc.totalCost)}) أكبر من السيولة المتاحة حالياً في المحفظة (${formatMoney(portfolio.availableCash)}). هل تريد تسجيلها على أي حال؟`,
+            executeBuy
+          );
+          return;
+        }
+
+        executeBuy();
+      } else if (currentOpType === 'sell') {
+        const tradeId = document.getElementById('sellTradeId').value;
+        const qty = parseInt(document.getElementById('sellQty').value, 10);
+        const sellPrice = parseFloat(document.getElementById('sellPrice').value);
+        const note = document.getElementById('sellNote').value.trim();
+
+        if (!tradeId) return showToast('يرجى اختيار الصفقة المرتبطة أولاً', 'error');
+        const { computedTrades } = getComputedData();
+        const trade = computedTrades.find(t => t.id === tradeId);
+        if (!trade) return showToast('الصفقة المختارة غير موجودة', 'error');
+        if (isNaN(qty) || qty <= 0) return showToast('يرجى إدخال عدد العقود المباعة', 'error');
+        if (qty > trade.remainingContracts) {
+          return showToast(`لا يمكن بيع ${qty} عقد؛ المتبقي في الصفقة هو ${trade.remainingContracts} عقد فقط`, 'error');
+        }
+        if (isNaN(sellPrice) || sellPrice <= 0) return showToast('يرجى إدخال سعر البيع للعقد', 'error');
+
+        const newSale = {
+          id: 'SAL-' + Date.now() + '-' + Math.floor(Math.random() * 1000),
+          tradeId,
+          qty,
+          sellPrice,
+          note,
+          createdAt: new Date().toISOString()
+        };
+
+        sales.push(newSale);
+        saveToStorage();
+        resetEntryForm();
+        refreshAll();
+        showToast(`تم تسجيل بيع ${qty} عقد من صفقة #${trade.displayIndex} وإضافة صافي الحصيلة إلى السيولة!`, 'success');
+      } else {
+        const cashType = document.getElementById('cashType').value;
+        const amount = parseFloat(document.getElementById('cashAmount').value);
+        const date = document.getElementById('cashDate').value || new Date().toISOString().split('T')[0];
+        const note = document.getElementById('cashNote').value.trim();
+
+        if (isNaN(amount) || amount <= 0) {
+          return showToast('يرجى إدخال مبلغ صحيح أكبر من الصفر', 'error');
+        }
+
+        if (cashType === 'WITHDRAW' && amount > portfolio.availableCash + 1e-6) {
+          return showToast(`لا يمكن سحب ${formatMoney(amount)}؛ السيولة المتاحة حالياً هي ${formatMoney(portfolio.availableCash)}`, 'error');
+        }
+
+        cashEntries.push({
+          id: 'CASH-' + Date.now() + '-' + Math.floor(Math.random() * 1000),
+          type: cashType,
+          amount,
+          date,
+          note
+        });
+
+        saveToStorage();
+        resetEntryForm();
+        refreshAll();
+        showToast(
+          cashType === 'DEPOSIT'
+            ? `تم إيداع ${formatMoney(amount)} في المحفظة بنجاح!`
+            : `تم سحب ${formatMoney(amount)} من السيولة بنجاح!`,
+          'success'
+        );
+      }
+    }
+
+    function resetEntryForm() {
+      document.getElementById('buySymbol').value = '';
+      document.getElementById('buyDirection').value = 'Call';
+      document.getElementById('buyStrike').value = '';
+      document.getElementById('buyBudget').value = '';
+      document.getElementById('buyPrice').value = '';
+      document.getElementById('buyNote').value = '';
+
+      document.getElementById('sellTradeId').value = '';
+      document.getElementById('sellQty').value = '';
+      document.getElementById('sellPrice').value = '';
+      document.getElementById('sellNote').value = '';
+
+      document.getElementById('cashAmount').value = '';
+      document.getElementById('cashNote').value = '';
+      updateLivePreview();
+    }
+
+    // =========================================================
+    // تحديث الجداول ولوحة المؤشرات
+    // =========================================================
+    function refreshAll() {
+      populateSellTradeDropdown();
+      renderCashLedgerTable();
+      renderTradesTable();
+      renderSalesTable();
+      renderDashboard();
+      updateTopMiniCards();
+      updateLivePreview();
+    }
+
+    function updateTopMiniCards() {
+      const { computedTrades, portfolio } = getComputedData();
+      const activeTrades = computedTrades.filter(t => t.remainingContracts > 0).length;
+      const totalNetPnL = computedTrades.reduce((acc, t) => acc + t.netTradePnL, 0);
+
+      document.getElementById('badge-trades-count').textContent = trades.length;
+      document.getElementById('badge-sales-count').textContent = sales.length;
+
+      // شريط الهيدر العلوي
+      const hdrCash = document.getElementById('header-available-cash');
+      hdrCash.textContent = formatMoney(portfolio.availableCash);
+      hdrCash.className = `text-sm font-extrabold num-ltr ${portfolio.availableCash >= 0 ? 'text-emerald-300' : 'text-rose-300'}`;
+      document.getElementById('header-net-liq').textContent = formatMoney(portfolio.netLiquidationValue);
+
+      // شريط المحفظة الموحد
+      document.getElementById('bar-net-deposits').textContent = formatMoney(portfolio.netDeposits);
+      document.getElementById('bar-deposits-sub').textContent = `إيداع: ${formatMoney(portfolio.totalDeposits)} | سحب: ${formatMoney(portfolio.totalWithdrawals)}`;
+
+      const barCash = document.getElementById('bar-available-cash');
+      barCash.textContent = formatMoney(portfolio.availableCash);
+      barCash.className = `text-lg sm:text-xl font-extrabold mt-0.5 num-ltr ${portfolio.availableCash >= 0 ? 'text-emerald-700' : 'text-rose-600'}`;
+
+      document.getElementById('bar-open-value').textContent = formatMoney(portfolio.openPositionsMarketValue);
+      document.getElementById('bar-active-trades-sub').textContent = `${activeTrades} صفقات نشطة`;
+
+      document.getElementById('bar-net-liq').textContent = formatMoney(portfolio.netLiquidationValue);
+      const barPnlSub = document.getElementById('bar-net-pnl-sub');
+      barPnlSub.textContent = `صافي الربح/الخسارة: ${formatSignedMoney(totalNetPnL)}`;
+      barPnlSub.className = `text-[11px] font-bold mt-0.5 num-ltr ${totalNetPnL >= 0 ? 'text-emerald-300' : 'text-rose-300'}`;
+
+      // داخل نموذج الشراء
+      const formCash = document.getElementById('form-available-cash');
+      if (formCash) {
+        formCash.textContent = formatMoney(portfolio.availableCash);
+        formCash.className = `font-extrabold text-sm num-ltr ${portfolio.availableCash >= 0 ? 'text-emerald-700' : 'text-rose-600'}`;
+      }
+    }
+
+    function renderCashLedgerTable() {
+      const tbody = document.getElementById('cashLedgerBody');
+      const badge = document.getElementById('cashLedgerCountBadge');
+      badge.textContent = `${cashEntries.length} حركة`;
+
+      if (cashEntries.length === 0) {
+        tbody.innerHTML = `
+          <tr>
+            <td colspan="6" class="py-6 text-center text-slate-400 font-bold">
+              لا توجد حركات إيداع أو سحب مسجلة (الرصيد المودع الحالي $0.00). اختر «إيداع / سحب نقدي» أعلاه لإدخال رأس المال أو سحبه.
+            </td>
+          </tr>
+        `;
+        return;
+      }
+
+      tbody.innerHTML = cashEntries.map((c, idx) => {
+        const isDep = c.type === 'DEPOSIT';
+        return `
+          <tr class="hover:bg-slate-50 transition">
+            <td class="py-2.5 px-4 font-bold text-slate-600">${idx + 1}</td>
+            <td class="py-2.5 px-4">
+              <span class="px-2.5 py-0.5 rounded-lg text-xs font-extrabold ${isDep ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-100 text-amber-800'}">
+                ${isDep ? '➕ إيداع نقدي' : '➖ سحب نقدي'}
+              </span>
+            </td>
+            <td class="py-2.5 px-4 font-extrabold num-ltr ${isDep ? 'text-emerald-700' : 'text-amber-700'}">
+              ${isDep ? '+' : '-'}${formatMoney(c.amount)}
+            </td>
+            <td class="py-2.5 px-4 text-slate-600 num-ltr">${c.date || '-'}</td>
+            <td class="py-2.5 px-4 text-slate-600">${escapeHtml(c.note || '-')}</td>
+            <td class="py-2.5 px-4">
+              <button onclick="requestDeleteCash('${c.id}')" class="px-2 py-1 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-600 text-xs font-bold cursor-pointer" title="حذف الحركة">✕</button>
+            </td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    function requestDeleteCash(cashId) {
+      openConfirmModal(
+        'حذف حركة نقدية',
+        'هل أنت متأكد من حذف حركة الإيداع/السحب هذه؟ سيتأثر رصيد السيولة المتاحة في المحفظة.',
+        () => {
+          cashEntries = cashEntries.filter(c => c.id !== cashId);
+          saveToStorage();
+          refreshAll();
+          showToast('تم حذف الحركة النقدية وتحديث رصيد المحفظة', 'info');
+        }
+      );
+    }
+
+    function requestClearCashEntries() {
+      if (cashEntries.length === 0) {
+        return showToast('سجل حركات الكاش فارغ بالفعل ($0.00)', 'info');
+      }
+      openConfirmModal(
+        'تصفير / حذف جميع حركات الكاش',
+        'هل أنت متأكد من حذف جميع حركات الإيداع والسحب النقدي وإعادة رصيد الإيداعات إلى $0.00؟',
+        () => {
+          cashEntries = [];
+          saveToStorage();
+          refreshAll();
+          showToast('تم حذف جميع حركات الكاش وإعادة رصيد الإيداعات إلى $0.00', 'info');
+        }
+      );
+    }
+
+    function renderTradesTable() {
+      const tbody = document.getElementById('tradesTableBody');
+      if (!tbody) return;
+
+      const searchTerm = (document.getElementById('filterTradeSearch')?.value || '').trim().toUpperCase();
+      const typeFilter = document.getElementById('filterTradeType')?.value || 'ALL';
+      const statusFilter = document.getElementById('filterTradeStatus')?.value || 'ALL';
+
+      const { computedTrades } = getComputedData();
+      const filtered = computedTrades.filter(t => {
+        if (searchTerm && !t.symbol.toUpperCase().includes(searchTerm)) return false;
+        if (typeFilter !== 'ALL' && t.direction !== typeFilter) return false;
+        if (statusFilter === 'OPEN' && t.remainingContracts <= 0) return false;
+        if (statusFilter === 'CLOSED' && t.remainingContracts > 0) return false;
+        return true;
+      });
+
+      if (filtered.length === 0) {
+        tbody.innerHTML = `
+          <tr>
+            <td colspan="20" class="py-8 text-center text-slate-400 font-bold">
+              لا توجد صفقات مطابقة للعرض حالياً. انتقل إلى «الإدخال السريع» لإضافة صفقة شراء جديدة.
+            </td>
+          </tr>
+        `;
+        return;
+      }
+
+      tbody.innerHTML = filtered.map(t => {
+        const pnlColor = t.netTradePnL >= 0 ? 'text-emerald-700' : 'text-rose-700';
+        const realColor = t.realizedPnL >= 0 ? 'text-emerald-700' : 'text-rose-700';
+        const unrealColor = t.unrealizedPnL >= 0 ? 'text-emerald-700' : 'text-rose-700';
+        const dirBadge = t.direction === 'Call'
+          ? 'bg-emerald-100 text-emerald-800'
+          : 'bg-rose-100 text-rose-800';
+
+        return `
+          <tr class="hover:bg-slate-50/90 transition">
+            <td class="py-2.5 px-3 font-extrabold text-slate-700">#${t.displayIndex}</td>
+            <td class="py-2.5 px-3 font-extrabold text-[#1F4E78]">${escapeHtml(t.symbol)}</td>
+            <td class="py-2.5 px-3"><span class="px-2 py-0.5 rounded-lg text-xs font-extrabold ${dirBadge}">${t.direction}</span></td>
+            <td class="py-2.5 px-3 font-bold num-ltr">$${Number(t.strike).toFixed(2)}</td>
+            <td class="py-2.5 px-3 text-xs text-slate-600 num-ltr">${escapeHtml(t.expiry || '-')}</td>
+            <td class="py-2.5 px-3 font-bold num-ltr">${formatMoney(t.budget)}</td>
+            <td class="py-2.5 px-3 font-bold num-ltr">${formatMoney(t.buyPrice)}</td>
+            <td class="py-2.5 px-3 font-extrabold text-slate-900">${t.qty}</td>
+            <td class="py-2.5 px-3 text-xs text-amber-800 font-semibold num-ltr">${formatMoney(t.totalBuyFees)}</td>
+            <td class="py-2.5 px-3 font-extrabold text-[#1F4E78] num-ltr">${formatMoney(t.totalCost)}</td>
+            <td class="py-2.5 px-3 text-xs text-slate-600 num-ltr">${formatMoney(t.remainingBudget)}</td>
+            <td class="py-2.5 px-3 text-xs font-bold num-ltr">${formatMoney(t.avgCostPerContract)}</td>
+            <td class="py-2.5 px-3 bg-teal-50/50">
+              <input type="number" step="0.01" min="0" value="${Number(t.currentPrice).toFixed(2)}"
+                onchange="updateTradeMarketPrice('${t.id}', this.value)"
+                class="w-24 px-2 py-1 rounded-lg border border-teal-300 focus:border-teal-600 bg-white text-xs font-extrabold text-teal-900 num-ltr outline-none" />
+            </td>
+            <td class="py-2.5 px-3 font-bold text-xs">
+              <span class="text-slate-700">${t.soldContracts}</span> / <span class="text-emerald-700 font-extrabold">${t.remainingContracts}</span>
+            </td>
+            <td class="py-2.5 px-3 font-bold num-ltr ${realColor}">${formatSignedMoney(t.realizedPnL)}</td>
+            <td class="py-2.5 px-3 font-bold num-ltr ${unrealColor}">${formatSignedMoney(t.unrealizedPnL)}</td>
+            <td class="py-2.5 px-3 font-extrabold num-ltr ${pnlColor}">${formatSignedMoney(t.netTradePnL)}</td>
+            <td class="py-2.5 px-3 font-extrabold num-ltr ${pnlColor}">${t.returnPct >= 0 ? '+' : ''}${t.returnPct.toFixed(2)}%</td>
+            <td class="py-2.5 px-3"><span class="px-2 py-1 rounded-lg text-[11px] font-extrabold ${t.evalClass}">${escapeHtml(t.evaluation)}</span></td>
+            <td class="py-2.5 px-3">
+              <div class="flex items-center gap-1.5">
+                ${t.remainingContracts > 0
+                  ? `<button type="button" onclick="quickSellTrade('${t.id}')" class="px-2.5 py-1 rounded-lg bg-[#0F766E] hover:bg-teal-800 text-white text-xs font-bold cursor-pointer">بيع</button>`
+                  : `<span class="px-2 py-1 rounded-lg bg-slate-100 text-slate-400 text-xs font-bold">مغلقة</span>`
+                }
+                <button type="button" onclick="requestDeleteTrade('${t.id}')" class="px-2 py-1 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-600 text-xs font-bold cursor-pointer" title="حذف الصفقة">✕</button>
+              </div>
+            </td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    function updateTradeMarketPrice(tradeId, newVal) {
+      const price = parseFloat(newVal);
+      if (isNaN(price) || price < 0) {
+        return showToast('يرجى إدخال سعر سوق صحيح', 'error');
+      }
+      const idx = trades.findIndex(t => t.id === tradeId);
+      if (idx !== -1) {
+        trades[idx].currentPrice = price;
+        saveToStorage();
+        renderTradesTable();
+        updateTopMiniCards();
+        renderDashboard();
+        showToast(`تم تحديث سعر السوق لصفقة ${trades[idx].symbol} إلى ${formatMoney(price)}`, 'info');
+      }
+    }
+
+    function quickSellTrade(tradeId) {
+      setOperationType('sell');
+      switchTab('entry');
+      const select = document.getElementById('sellTradeId');
+      if (select) {
+        select.value = tradeId;
+        onSelectTradeForSell();
+      }
+    }
+
+    function requestDeleteTrade(tradeId) {
+      const relatedSalesCount = sales.filter(s => s.tradeId === tradeId).length;
+      const extraWarn = relatedSalesCount > 0
+        ? ` كما سيتم حذف ${relatedSalesCount} عملية بيع مرتبطة بهذه الصفقة.`
+        : '';
+      openConfirmModal(
+        'حذف صفقة الشراء',
+        `هل أنت متأكد من حذف هذه الصفقة؟${extraWarn} سيتم إعادة احتساب السيولة والمؤشرات فوراً.`,
+        () => {
+          trades = trades.filter(t => t.id !== tradeId);
+          sales = sales.filter(s => s.tradeId !== tradeId);
+          saveToStorage();
+          refreshAll();
+          showToast('تم حذف الصفقة وتحديث السجلات والسيولة', 'info');
+        }
+      );
+    }
+
+    function renderSalesTable() {
+      const tbody = document.getElementById('salesTableBody');
+      if (!tbody) return;
+
+      const { computedSales } = getComputedData();
+      if (computedSales.length === 0) {
+        tbody.innerHTML = `
+          <tr>
+            <td colspan="14" class="py-8 text-center text-slate-400 font-bold">
+              لا توجد عمليات بيع مسجلة حالياً.
+            </td>
+          </tr>
+        `;
+        return;
+      }
+
+      tbody.innerHTML = computedSales.map(s => {
+        const contractDesc = s.parentTrade
+          ? `${s.parentTrade.symbol} ${s.parentTrade.direction} $${Number(s.parentTrade.strike).toFixed(2)}`
+          : 'صفقة محذوفة';
+        const pnlClass = s.realizedPnL >= 0 ? 'text-emerald-700' : 'text-rose-700';
+
+        return `
+          <tr class="hover:bg-slate-50 transition">
+            <td class="py-2.5 px-3 font-bold text-slate-700">#${s.displayIndex}</td>
+            <td class="py-2.5 px-3 font-extrabold text-[#1F4E78]">${s.parentTrade ? '#' + s.parentTrade.displayIndex : '-'}</td>
+            <td class="py-2.5 px-3 font-bold text-slate-800">${escapeHtml(contractDesc)}</td>
+            <td class="py-2.5 px-3 font-extrabold">${s.qty}</td>
+            <td class="py-2.5 px-3 font-bold num-ltr">${formatMoney(s.sellPrice)}</td>
+            <td class="py-2.5 px-3 font-bold num-ltr">${formatMoney(s.grossSale)}</td>
+            <td class="py-2.5 px-3 text-xs text-amber-800 num-ltr">${formatMoney(s.comm)}</td>
+            <td class="py-2.5 px-3 text-xs text-amber-800 num-ltr">${formatMoney(s.otherFees)}</td>
+            <td class="py-2.5 px-3 text-xs text-amber-800 num-ltr">${formatMoney(s.vat)}</td>
+            <td class="py-2.5 px-3 font-extrabold text-[#0F766E] num-ltr">${formatMoney(s.netProceeds)}</td>
+            <td class="py-2.5 px-3 text-xs text-slate-600 num-ltr">${formatMoney(s.costBasis)}</td>
+            <td class="py-2.5 px-3 font-extrabold num-ltr ${pnlClass}">${formatSignedMoney(s.realizedPnL)}</td>
+            <td class="py-2.5 px-3 text-xs text-slate-600">${escapeHtml(s.note || '-')}</td>
+            <td class="py-2.5 px-3">
+              <button type="button" onclick="requestDeleteSale('${s.id}')" class="px-2 py-1 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-600 text-xs font-bold cursor-pointer" title="حذف عملية البيع">✕</button>
+            </td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    function requestDeleteSale(saleId) {
+      openConfirmModal(
+        'حذف عملية بيع',
+        'هل أنت متأكد من حذف عملية البيع هذه؟ سيعود عدد العقود المباعة إلى الصفقة المفتوحة وتُحدّث السيولة والربح المحقق.',
+        () => {
+          sales = sales.filter(s => s.id !== saleId);
+          saveToStorage();
+          refreshAll();
+          showToast('تم حذف عملية البيع وتحديث العقود المتبقية والسيولة', 'info');
+        }
+      );
+    }
+
+    // =========================================================
+    // إعدادات الرسوم (Fees Settings)
+    // =========================================================
+    const FEE_FIELD_KEYS = [
+      'rateLow', 'minLow', 'rateHigh', 'minHigh',
+      'orf', 'occ', 'settlement', 'cat', 'sec',
+      'finraTaf', 'vat', 'multiplier', 'extraFee'
+    ];
+
+    function populateFeeInputs() {
+      FEE_FIELD_KEYS.forEach(key => {
+        const el = document.getElementById(`fee-${key}`);
+        if (el && feeSettings[key] !== undefined) {
+          el.value = feeSettings[key];
+        }
+      });
+    }
+
+    function saveFeeSettings() {
+      const updated = { ...feeSettings };
+      FEE_FIELD_KEYS.forEach(key => {
+        const el = document.getElementById(`fee-${key}`);
+        if (el) {
+          const val = parseFloat(el.value);
+          if (!isNaN(val) && val >= 0) {
+            updated[key] = val;
+          }
+        }
+      });
+      if (!updated.multiplier || updated.multiplier <= 0) {
+        updated.multiplier = 100;
+      }
+      feeSettings = updated;
+      saveToStorage();
+      refreshAll();
+      showToast('تم حفظ إعدادات الرسوم والضرائب وإعادة حساب جميع الصفقات!', 'success');
+    }
+
+    function resetDefaultFees() {
+      feeSettings = { ...DEFAULT_FEES };
+      populateFeeInputs();
+      saveToStorage();
+      refreshAll();
+      showToast('تمت استعادة القيم الافتراضية لرسوم منصة سهم', 'info');
+    }
+
+    // =========================================================
+    // لوحة المؤشرات والرسوم البيانية (Dashboard & Chart.js)
+    // =========================================================
+    function renderDashboard() {
+      const { computedTrades, portfolio } = getComputedData();
+
+      const totalInvested = computedTrades.reduce((s, t) => s + t.totalCost, 0);
+      const openCostBasis = computedTrades.reduce((s, t) => s + (t.remainingContracts * t.avgCostPerContract), 0);
+      const totalRealized = computedTrades.reduce((s, t) => s + t.realizedPnL, 0);
+      const totalUnrealized = computedTrades.reduce((s, t) => s + t.unrealizedPnL, 0);
+      const totalNetPnL = computedTrades.reduce((s, t) => s + t.netTradePnL, 0);
+      const totalFees = computedTrades.reduce((s, t) => s + t.totalBuyFees + t.totalSellFees, 0);
+
+      const soldContractsTotal = computedTrades.reduce((s, t) => s + t.soldContracts, 0);
+      const openContractsTotal = computedTrades.reduce((s, t) => s + t.remainingContracts, 0);
+
+      const winningTrades = computedTrades.filter(t => t.netTradePnL > 0).length;
+      const losingOrEvenTrades = computedTrades.length - winningTrades;
+      const winRate = computedTrades.length > 0 ? ((winningTrades / computedTrades.length) * 100).toFixed(1) : '0.0';
+
+      const capitalBase = portfolio.netDeposits > 0 ? portfolio.netDeposits : totalInvested;
+      const roiPct = capitalBase > 0 ? (totalNetPnL / capitalBase) * 100 : 0;
+
+      const setText = (id, text) => {
+        const el = document.getElementById(id);
+        if (el) el.textContent = text;
+      };
+      const setHtml = (id, html) => {
+        const el = document.getElementById(id);
+        if (el) el.innerHTML = html;
+      };
+
+      setText('kpi-available-cash', formatMoney(portfolio.availableCash));
+      setHtml('kpi-net-liq-note', `إجمالي قيمة المحفظة: <span class="font-bold num-ltr">${formatMoney(portfolio.netLiquidationValue)}</span>`);
+
+      setText('kpi-invested', formatMoney(totalInvested));
+      setHtml('kpi-remaining-cost', `تكلفة العقود المفتوحة حالياً: <span class="font-bold num-ltr">${formatMoney(openCostBasis)}</span>`);
+
+      const netPnlEl = document.getElementById('kpi-net-pnl');
+      if (netPnlEl) {
+        netPnlEl.textContent = formatSignedMoney(totalNetPnL);
+        netPnlEl.className = `text-2xl font-extrabold mt-2 num-ltr ${totalNetPnL >= 0 ? 'text-emerald-600' : 'text-rose-600'}`;
+      }
+
+      const realEl = document.getElementById('kpi-realized');
+      if (realEl) {
+        realEl.textContent = formatSignedMoney(totalRealized);
+        realEl.className = `text-2xl font-extrabold mt-2 num-ltr ${totalRealized >= 0 ? 'text-emerald-600' : 'text-rose-600'}`;
+      }
+      setHtml('kpi-sold-contracts', `من إجمالي <span class="font-bold">${soldContractsTotal}</span> عقد مباع`);
+
+      const unrealEl = document.getElementById('kpi-unrealized');
+      if (unrealEl) {
+        unrealEl.textContent = formatSignedMoney(totalUnrealized);
+        unrealEl.className = `text-2xl font-extrabold mt-2 num-ltr ${totalUnrealized >= 0 ? 'text-emerald-600' : 'text-rose-600'}`;
+      }
+      setHtml('kpi-open-contracts', `لعدد <span class="font-bold">${openContractsTotal}</span> عقد مفتوح حسب السعر الحالي`);
+
+      const roiEl = document.getElementById('kpi-roi');
+      if (roiEl) {
+        roiEl.textContent = `${roiPct >= 0 ? '+' : ''}${roiPct.toFixed(2)}%`;
+        roiEl.className = `text-2xl font-extrabold mt-2 num-ltr ${roiPct >= 0 ? 'text-emerald-700' : 'text-rose-700'}`;
+      }
+      setHtml('kpi-win-rate', `نسبة الصفقات الرابحة: <span class="font-bold">${winRate}%</span> | الرسوم: <span class="font-bold num-ltr">${formatMoney(totalFees)}</span>`);
+
+      // تجميع Call مقابل Put
+      const callStats = { count: 0, qty: 0, cost: 0, pnl: 0 };
+      const putStats = { count: 0, qty: 0, cost: 0, pnl: 0 };
+      computedTrades.forEach(t => {
+        const target = t.direction === 'Put' ? putStats : callStats;
+        target.count += 1;
+        target.qty += t.qty;
+        target.cost += t.totalCost;
+        target.pnl += t.netTradePnL;
+      });
+
+      const callPutBody = document.getElementById('summaryCallPutBody');
+      if (callPutBody) {
+        callPutBody.innerHTML = [
+          { label: 'Call (صعود)', s: callStats, badge: 'bg-emerald-100 text-emerald-800' },
+          { label: 'Put (هبوط)', s: putStats, badge: 'bg-rose-100 text-rose-800' }
+        ].map(row => `
+          <tr>
+            <td class="py-2.5 px-3"><span class="px-2 py-0.5 rounded-lg text-xs font-extrabold ${row.badge}">${row.label}</span></td>
+            <td class="py-2.5 px-3 font-bold">${row.s.count}</td>
+            <td class="py-2.5 px-3 font-bold">${row.s.qty}</td>
+            <td class="py-2.5 px-3 font-semibold num-ltr">${formatMoney(row.s.cost)}</td>
+            <td class="py-2.5 px-3 font-extrabold num-ltr ${row.s.pnl >= 0 ? 'text-emerald-600' : 'text-rose-600'}">${formatSignedMoney(row.s.pnl)}</td>
+          </tr>
+        `).join('');
+      }
+
+      // تجميع البيانات حسب الرمز Symbol
+      const bySymbolMap = {};
+      computedTrades.forEach(t => {
+        if (!bySymbolMap[t.symbol]) {
+          bySymbolMap[t.symbol] = {
+            symbol: t.symbol,
+            tradesCount: 0,
+            cost: 0,
+            netSales: 0,
+            pnl: 0
+          };
+        }
+        bySymbolMap[t.symbol].tradesCount += 1;
+        bySymbolMap[t.symbol].cost += t.totalCost;
+        bySymbolMap[t.symbol].netSales += t.netSalesProceeds;
+        bySymbolMap[t.symbol].pnl += t.netTradePnL;
+      });
+
+      const symbolList = Object.values(bySymbolMap).sort((a, b) => b.pnl - a.pnl);
+      const symbolBody = document.getElementById('summarySymbolBody');
+      if (symbolBody) {
+        if (symbolList.length === 0) {
+          symbolBody.innerHTML = `
+            <tr>
+              <td colspan="5" class="py-5 text-center text-slate-400 font-bold">لا توجد بيانات للأسهم بعد</td>
+            </tr>
+          `;
+        } else {
+          symbolBody.innerHTML = symbolList.map(s => `
+            <tr>
+              <td class="py-2.5 px-3 font-extrabold text-[#1F4E78]">${escapeHtml(s.symbol)}</td>
+              <td class="py-2.5 px-3 font-bold">${s.tradesCount}</td>
+              <td class="py-2.5 px-3 font-semibold num-ltr">${formatMoney(s.cost)}</td>
+              <td class="py-2.5 px-3 font-semibold num-ltr">${formatMoney(s.netSales)}</td>
+              <td class="py-2.5 px-3 font-extrabold num-ltr ${s.pnl >= 0 ? 'text-emerald-600' : 'text-rose-600'}">${formatSignedMoney(s.pnl)}</td>
+            </tr>
+          `).join('');
+        }
+      }
+
+      renderCharts(callStats, putStats, winningTrades, losingOrEvenTrades, symbolList, computedTrades, portfolio);
+    }
+
+    function destroyChartIfExists(key) {
+      if (charts[key]) {
+        try {
+          charts[key].destroy();
+        } catch (_) {}
+        charts[key] = null;
+      }
+    }
+
+    function renderCharts(callStats, putStats, winningTrades, losingOrEvenTrades, symbolList, computedTrades, portfolio) {
+      if (typeof Chart === 'undefined') {
+        return;
+      }
+
+      try {
+        // 1. مخطط توزيع المحفظة (السيولة المتاحة مقابل العقود المفتوحة)
+        destroyChartIfExists('liquidity');
+        const ctxLiq = document.getElementById('chartLiquidity');
+        if (ctxLiq) {
+          const cashVal = Math.max(0, portfolio.availableCash);
+          const openVal = Math.max(0, portfolio.openPositionsMarketValue);
+          const hasAssets = (cashVal + openVal) > 0;
+          charts.liquidity = new Chart(ctxLiq, {
+            type: 'doughnut',
+            data: {
+              labels: hasAssets ? ['السيولة المتاحة للشراء ($)', 'قيمة العقود المفتوحة ($)'] : ['لا توجد أصول مسجلة بعد'],
+              datasets: [{
+                data: hasAssets ? [cashVal, openVal] : [1],
+                backgroundColor: hasAssets ? ['#10b981', '#1F4E78'] : ['#e2e8f0'],
+                borderWidth: 2,
+                borderColor: '#ffffff'
+              }]
+            },
+            options: {
+              responsive: true,
+              maintainAspectRatio: false,
+              plugins: { legend: { position: 'bottom', labels: { font: { family: 'Cairo', weight: 'bold' } } } }
+            }
+          });
+        }
+
+        // 2. مخطط توزيع الصفقات (الرابحة مقابل الخاسرة/المتعادلة)
+        destroyChartIfExists('winLoss');
+        const ctxWin = document.getElementById('chartWinLoss');
+        if (ctxWin) {
+          const hasTrades = computedTrades.length > 0;
+          charts.winLoss = new Chart(ctxWin, {
+            type: 'pie',
+            data: {
+              labels: hasTrades ? ['صفقات رابحة', 'صفقات خاسرة / متعادلة'] : ['لا توجد صفقات'],
+              datasets: [{
+                data: hasTrades ? [winningTrades, losingOrEvenTrades] : [1],
+                backgroundColor: hasTrades ? ['#0d9488', '#f43f5e'] : ['#e2e8f0'],
+                borderWidth: 2,
+                borderColor: '#ffffff'
+              }]
+            },
+            options: {
+              responsive: true,
+              maintainAspectRatio: false,
+              plugins: { legend: { position: 'bottom', labels: { font: { family: 'Cairo', weight: 'bold' } } } }
+            }
+          });
+        }
+
+        // 3. مقارنة Call مقابل Put
+        destroyChartIfExists('callPut');
+        const ctxCP = document.getElementById('chartCallPut');
+        if (ctxCP) {
+          charts.callPut = new Chart(ctxCP, {
+            type: 'bar',
+            data: {
+              labels: ['Call (صعود)', 'Put (هبوط)'],
+              datasets: [
+                {
+                  label: 'إجمالي التكلفة ($)',
+                  data: [Number(callStats.cost.toFixed(2)), Number(putStats.cost.toFixed(2))],
+                  backgroundColor: '#1F4E78',
+                  borderRadius: 8
+                },
+                {
+                  label: 'صافي الربح / الخسارة ($)',
+                  data: [Number(callStats.pnl.toFixed(2)), Number(putStats.pnl.toFixed(2))],
+                  backgroundColor: '#0d9488',
+                  borderRadius: 8
+                }
+              ]
+            },
+            options: {
+              responsive: true,
+              maintainAspectRatio: false,
+              plugins: { legend: { position: 'bottom', labels: { font: { family: 'Cairo', weight: 'bold' } } } },
+              scales: { y: { beginAtZero: true } }
+            }
+          });
+        }
+
+        // 4. الأداء حسب رمز السهم
+        destroyChartIfExists('bySymbol');
+        const ctxSym = document.getElementById('chartBySymbol');
+        if (ctxSym) {
+          const symLabels = symbolList.length > 0 ? symbolList.map(s => s.symbol) : ['لا توجد بيانات'];
+          const symData = symbolList.length > 0 ? symbolList.map(s => Number(s.pnl.toFixed(2))) : [0];
+          const symColors = symData.map(v => v >= 0 ? '#059669' : '#e11d48');
+
+          charts.bySymbol = new Chart(ctxSym, {
+            type: 'bar',
+            data: {
+              labels: symLabels,
+              datasets: [{
+                label: 'صافي الربح / الخسارة ($)',
+                data: symData,
+                backgroundColor: symColors,
+                borderRadius: 8
+              }]
+            },
+            options: {
+              responsive: true,
+              maintainAspectRatio: false,
+              plugins: { legend: { display: false } },
+              scales: { y: { beginAtZero: true } }
+            }
+          });
+        }
+
+        // 5. منحنى الأرباح التراكمي عبر الصفقات
+        destroyChartIfExists('cumulative');
+        const ctxCum = document.getElementById('chartCumulative');
+        if (ctxCum) {
+          let running = 0;
+          const labels = computedTrades.length > 0
+            ? computedTrades.map(t => `#${t.displayIndex} ${t.symbol}`)
+            : ['البداية'];
+          const cumValues = computedTrades.length > 0
+            ? computedTrades.map(t => {
+                running += t.netTradePnL;
+                return Number(running.toFixed(2));
+              })
+            : [0];
+
+          charts.cumulative = new Chart(ctxCum, {
+            type: 'line',
+            data: {
+              labels,
+              datasets: [{
+                label: 'صافي الربح / الخسارة التراكمي ($)',
+                data: cumValues,
+                borderColor: '#1F4E78',
+                backgroundColor: 'rgba(13, 148, 136, 0.14)',
+                borderWidth: 3,
+                fill: true,
+                tension: 0.3,
+                pointRadius: 4,
+                pointBackgroundColor: '#0F766E'
+              }]
+            },
+            options: {
+              responsive: true,
+              maintainAspectRatio: false,
+              plugins: { legend: { position: 'bottom', labels: { font: { family: 'Cairo', weight: 'bold' } } } }
+            }
+          });
+        }
+      } catch (err) {
+        console.warn('Chart rendering skipped or encountered an issue:', err);
+      }
+    }
+
+    function requestClearAll() {
+      openConfirmModal(
+        'تصفير جميع السجلات',
+        'هل تريد مسح جميع الصفقات وعمليات البيع المسجلة والبدء من جديد؟ (سيبقى رصيد المحفظة وإعدادات الرسوم كما هي).',
+        () => {
+          trades = [];
+          sales = [];
+          saveToStorage();
+          refreshAll();
+          showToast('تم مسح جميع الصفقات وعمليات البيع بنجاح', 'info');
+        }
+      );
+    }
+
+    function loadSampleData() {
+      const t1 = {
+        id: 'TRD-SAMPLE-1', symbol: 'QQQ', direction: 'Call', strike: 505,
+        expiry: '2026-12-18', budget: 1500, buyPrice: 1.85, currentPrice: 2.65,
+        note: 'اختراق مقاومة افتتاح السوق', createdAt: new Date().toISOString()
+      };
+      const t2 = {
+        id: 'TRD-SAMPLE-2', symbol: 'NVDA', direction: 'Call', strike: 145,
+        expiry: '2026-12-24', budget: 2000, buyPrice: 2.40, currentPrice: 3.10,
+        note: 'زخم قطاع الذكاء الاصطناعي', createdAt: new Date().toISOString()
+      };
+      const t3 = {
+        id: 'TRD-SAMPLE-3', symbol: 'SPY', direction: 'Put', strike: 585,
+        expiry: '2026-12-18', budget: 1200, buyPrice: 1.50, currentPrice: 0.95,
+        note: 'تحوط هبوطي قصير المدى', createdAt: new Date().toISOString()
+      };
+      const t4 = {
+        id: 'TRD-SAMPLE-4', symbol: 'TSLA', direction: 'Call', strike: 360,
+        expiry: '2026-12-31', budget: 1800, buyPrice: 3.20, currentPrice: 4.50,
+        note: 'ارتداد من متوسط 20 يوم', createdAt: new Date().toISOString()
+      };
+
+      trades = [t1, t2, t3, t4];
+      sales = [
+        { id: 'SAL-SAMPLE-1', tradeId: 'TRD-SAMPLE-1', qty: 4, sellPrice: 2.75, note: 'جني أرباح نصف الكمية', createdAt: new Date().toISOString() },
+        { id: 'SAL-SAMPLE-2', tradeId: 'TRD-SAMPLE-2', qty: 5, sellPrice: 3.25, note: 'تحقيق الهدف الأول', createdAt: new Date().toISOString() }
+      ];
+
+      saveToStorage();
+      refreshAll();
+      showToast('تم تحميل 4 صفقات وعمليتي بيع تجريبية! تصفح لوحة المؤشرات والسجلات.', 'success');
+    }
+
+    // =========================================================
+    // تصدير واستيراد ملف Excel حقيقي (.xlsx)
+    // =========================================================
+    function exportToExcel() {
+      if (typeof XLSX === 'undefined') {
+        return showToast('مكتبة Excel قيد التحميل، يرجى المحاولة بعد ثوانٍ', 'warning');
+      }
+
+      const { computedTrades, computedSales, portfolio } = getComputedData();
+      const wb = XLSX.utils.book_new();
+
+      // 0. ورقة المحفظة والسيولة
+      const portfolioRows = [
+        { 'البند': 'إجمالي الإيداعات النقدية ($)', 'القيمة': Number(portfolio.totalDeposits.toFixed(2)) },
+        { 'البند': 'إجمالي السحوبات النقدية ($)', 'القيمة': Number(portfolio.totalWithdrawals.toFixed(2)) },
+        { 'البند': 'صافي رأس المال المودع ($)', 'القيمة': Number(portfolio.netDeposits.toFixed(2)) },
+        { 'البند': 'إجمالي تكلفة صفقات الشراء المنفذة ($)', 'القيمة': Number(portfolio.totalBuyOutflow.toFixed(2)) },
+        { 'البند': 'صافي حصيلة عمليات البيع المنفذة ($)', 'القيمة': Number(portfolio.totalSellInflow.toFixed(2)) },
+        { 'البند': 'السيولة النقدية المتاحة للشراء الآن ($)', 'القيمة': Number(portfolio.availableCash.toFixed(2)) },
+        { 'البند': 'القيمة السوقية للعقود المفتوحة ($)', 'القيمة': Number(portfolio.openPositionsMarketValue.toFixed(2)) },
+        { 'البند': 'إجمالي قيمة المحفظة (Net Liquidation $)', 'القيمة': Number(portfolio.netLiquidationValue.toFixed(2)) }
+      ];
+      const wsPortfolio = XLSX.utils.json_to_sheet(portfolioRows);
+      XLSX.utils.book_append_sheet(wb, wsPortfolio, 'المحفظة والسيولة');
+
+      // 1. ورقة الصفقات
+      const tradesRows = computedTrades.map(t => ({
+        'رقم الصفقة': t.displayIndex,
+        'الرمز': t.symbol,
+        'الاتجاه': t.direction,
+        'سعر التنفيذ Strike': t.strike,
+        'تاريخ الانتهاء': t.expiry,
+        'الميزانية ($)': Number(t.budget.toFixed(2)),
+        'سعر الشراء ($)': Number(t.buyPrice.toFixed(2)),
+        'عدد العقود': t.qty,
+        'عمولة الشراء ($)': Number(t.comm.toFixed(2)),
+        'الرسوم الأخرى ($)': Number(t.otherFees.toFixed(2)),
+        'ضريبة VAT ($)': Number(t.vat.toFixed(2)),
+        'إجمالي التكلفة ($)': Number(t.totalCost.toFixed(2)),
+        'المتبقي من الميزانية ($)': Number(t.remainingBudget.toFixed(2)),
+        'متوسط تكلفة العقد ($)': Number(t.avgCostPerContract.toFixed(4)),
+        'سعر السوق الحالي ($)': Number(t.currentPrice.toFixed(2)),
+        'العقود المباعة': t.soldContracts,
+        'العقود المتبقية': t.remainingContracts,
+        'الربح/الخسارة المحققة ($)': Number(t.realizedPnL.toFixed(2)),
+        'الربح/الخسارة غير المحققة ($)': Number(t.unrealizedPnL.toFixed(2)),
+        'صافي الربح/الخسارة ($)': Number(t.netTradePnL.toFixed(2)),
+        'نسبة العائد %': Number(t.returnPct.toFixed(2)),
+        'التقييم': t.evaluation,
+        'ملاحظة': t.note || ''
+      }));
+      const wsTrades = XLSX.utils.json_to_sheet(tradesRows.length ? tradesRows : [{ 'ملاحظة': 'لا توجد صفقات مسجلة' }]);
+      XLSX.utils.book_append_sheet(wb, wsTrades, 'الصفقات');
+
+      // 2. ورقة عمليات البيع
+      const salesRows = computedSales.map(s => ({
+        'رقم البيع': s.displayIndex,
+        'رقم الصفقة': s.parentTrade ? s.parentTrade.displayIndex : '',
+        'الرمز': s.parentTrade ? s.parentTrade.symbol : '',
+        'الاتجاه': s.parentTrade ? s.parentTrade.direction : '',
+        'العقود المباعة': s.qty,
+        'سعر البيع ($)': Number(s.sellPrice.toFixed(2)),
+        'إجمالي البيع ($)': Number(s.grossSale.toFixed(2)),
+        'عمولة البيع ($)': Number(s.comm.toFixed(2)),
+        'الرسوم التنظيمية ($)': Number(s.otherFees.toFixed(2)),
+        'ضريبة VAT ($)': Number(s.vat.toFixed(2)),
+        'صافي الحصيلة ($)': Number(s.netProceeds.toFixed(2)),
+        'الربح/الخسارة المحققة ($)': Number(s.realizedPnL.toFixed(2)),
+        'ملاحظة': s.note || ''
+      }));
+      const wsSales = XLSX.utils.json_to_sheet(salesRows.length ? salesRows : [{ 'ملاحظة': 'لا توجد عمليات بيع مسجلة' }]);
+      XLSX.utils.book_append_sheet(wb, wsSales, 'عمليات البيع');
+
+      // 3. ورقة إعدادات الرسوم
+      const feeRows = [
+        { 'البند': 'عمولة العقد (علاوة <= 0.10)', 'المفتاح': 'rateLow', 'القيمة': feeSettings.rateLow },
+        { 'البند': 'الحد الأدنى للعمولة (علاوة <= 0.10)', 'المفتاح': 'minLow', 'القيمة': feeSettings.minLow },
+        { 'البند': 'عمولة العقد (علاوة > 0.10)', 'المفتاح': 'rateHigh', 'القيمة': feeSettings.rateHigh },
+        { 'البند': 'الحد الأدنى للعمولة (علاوة > 0.10)', 'المفتاح': 'minHigh', 'القيمة': feeSettings.minHigh },
+        { 'البند': 'رسوم ORF', 'المفتاح': 'orf', 'القيمة': feeSettings.orf },
+        { 'البند': 'رسوم OCC', 'المفتاح': 'occ', 'القيمة': feeSettings.occ },
+        { 'البند': 'رسوم التسوية Settlement', 'المفتاح': 'settlement', 'القيمة': feeSettings.settlement },
+        { 'البند': 'رسوم CAT', 'المفتاح': 'cat', 'القيمة': feeSettings.cat },
+        { 'البند': 'رسوم SEC (بيع)', 'المفتاح': 'sec', 'القيمة': feeSettings.sec },
+        { 'البند': 'رسوم FINRA TAF (بيع)', 'المفتاح': 'finraTaf', 'القيمة': feeSettings.finraTaf },
+        { 'البند': 'ضريبة القيمة المضافة VAT', 'المفتاح': 'vat', 'القيمة': feeSettings.vat },
+        { 'البند': 'مضاعف العقد', 'المفتاح': 'multiplier', 'القيمة': feeSettings.multiplier },
+        { 'البند': 'رسوم إضافية', 'المفتاح': 'extraFee', 'القيمة': feeSettings.extraFee }
+      ];
+      const wsFees = XLSX.utils.json_to_sheet(feeRows);
+      XLSX.utils.book_append_sheet(wb, wsFees, 'إعدادات الرسوم');
+
+      const fileName = `حاسبة_صفقات_خيارات_سهم_${new Date().toISOString().split('T')[0]}.xlsx`;
+      XLSX.writeFile(wb, fileName);
+      showToast('تم تصدير ملف Excel بنجاح!', 'success');
+    }
+
+    function importFromExcel(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        try {
+          const data = new Uint8Array(e.target.result);
+          const wb = XLSX.read(data, { type: 'array' });
+
+          const importedTrades = [];
+          const indexToIdMap = {};
+
+          if (wb.Sheets['الصفقات']) {
+            const rows = XLSX.utils.sheet_to_json(wb.Sheets['الصفقات']);
+            rows.forEach((r, idx) => {
+              const symbol = r['الرمز'];
+              const budget = parseFloat(r['الميزانية ($)']);
+              const buyPrice = parseFloat(r['سعر الشراء ($)']);
+              if (symbol && !isNaN(budget) && !isNaN(buyPrice)) {
+                const newId = 'TRD-IMP-' + Date.now() + '-' + idx;
+                const rowNum = r['رقم الصفقة'] || (idx + 1);
+                indexToIdMap[rowNum] = newId;
+                importedTrades.push({
+                  id: newId,
+                  symbol: String(symbol).toUpperCase(),
+                  direction: r['الاتجاه'] === 'Put' ? 'Put' : 'Call',
+                  strike: parseFloat(r['سعر التنفيذ Strike']) || 0,
+                  expiry: r['تاريخ الانتهاء'] ? String(r['تاريخ الانتهاء']) : '',
+                  budget,
+                  buyPrice,
+                  currentPrice: parseFloat(r['سعر السوق الحالي ($)']) || buyPrice,
+                  note: r['ملاحظة'] ? String(r['ملاحظة']) : '',
+                  createdAt: new Date().toISOString()
+                });
+              }
+            });
+          }
+
+          const importedSales = [];
+          if (wb.Sheets['عمليات البيع']) {
+            const sRows = XLSX.utils.sheet_to_json(wb.Sheets['عمليات البيع']);
+            sRows.forEach((r, idx) => {
+              const parentNum = r['رقم الصفقة'];
+              const qty = parseInt(r['العقود المباعة'], 10);
+              const sellPrice = parseFloat(r['سعر البيع ($)']);
+              const mappedTradeId = indexToIdMap[parentNum];
+              if (mappedTradeId && !isNaN(qty) && qty > 0 && !isNaN(sellPrice)) {
+                importedSales.push({
+                  id: 'SAL-IMP-' + Date.now() + '-' + idx,
+                  tradeId: mappedTradeId,
+                  qty,
+                  sellPrice,
+                  note: r['ملاحظة'] ? String(r['ملاحظة']) : '',
+                  createdAt: new Date().toISOString()
+                });
+              }
+            });
+          }
+
+          if (importedTrades.length > 0) {
+            trades = importedTrades;
+            sales = importedSales;
+            saveToStorage();
+            refreshAll();
+            showToast(`تم استيراد ${importedTrades.length} صفقة و ${importedSales.length} عملية بيع بنجاح!`, 'success');
+          } else {
+            showToast('لم يتم العثور على صفقات صالحة داخل الملف المستورد', 'warning');
+          }
+        } catch (err) {
+          console.error(err);
+          showToast('حدث خطأ أثناء قراءة ملف Excel', 'error');
+        }
+        event.target.value = '';
+      };
+      reader.readAsArrayBuffer(file);
+    }
+
+    // =========================================================
+    // أدوات التنسيق والتنبيهات
+    // =========================================================
+    function formatMoney(val) {
+      const n = Number(val) || 0;
+      return '$' + n.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    }
+
+    function formatSignedMoney(val) {
+      const n = Number(val) || 0;
+      const prefix = n > 0 ? '+$' : n < 0 ? '-$' : '$';
+      return prefix + Math.abs(n).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function showToast(message, type = 'info') {
+      const container = document.getElementById('toastContainer');
+      const colors = {
+        success: 'bg-emerald-700 text-white border-emerald-500',
+        error: 'bg-rose-700 text-white border-rose-500',
+        warning: 'bg-amber-600 text-white border-amber-400',
+        info: 'bg-[#1F4E78] text-white border-blue-400'
+      };
+      const toast = document.createElement('div');
+      toast.className = `px-4 py-3 rounded-xl shadow-lg border text-xs sm:text-sm font-bold transition-all duration-300 ${colors[type] || colors.info}`;
+      toast.textContent = message;
+      container.appendChild(toast);
+
+      setTimeout(() => {
+        toast.style.opacity = '0';
+        setTimeout(() => toast.remove(), 300);
+      }, 3500);
+    }
+
+    function openConfirmModal(title, message, onConfirm) {
+      document.getElementById('confirmTitle').textContent = title;
+      document.getElementById('confirmMessage').textContent = message;
+      const modal = document.getElementById('confirmModal');
+      const btn = document.getElementById('confirmActionBtn');
+      btn.onclick = () => {
+        closeConfirmModal();
+        onConfirm();
+      };
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeConfirmModal() {
+      const modal = document.getElementById('confirmModal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+  </script>
+</body>
+</html>
